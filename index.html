@@ -379,6 +379,18 @@ details.lvl .lvc::after{content:" ›";display:inline-block;margin-left:6px;tran
 .sqr>div{display:flex;gap:12px;background:var(--surface);padding:10px 12px}.sqr span{font-weight:700;color:var(--green)}.sqr .ko{background:var(--ko-bg)}.sqr .ko span{color:var(--red)}
 .sqr small{display:block;color:var(--muted);font-size:13.5px}.sqr b{font-size:15.5px}
 .dock .btn:disabled{opacity:1;background:var(--bg);color:var(--muted);border-color:var(--line)}
+
+.sheet input[type=email]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:4px}
+.pwa{font-size:14px;line-height:1.4;background:color-mix(in srgb,var(--amber) 16%,var(--surface));border-radius:10px;padding:10px 12px;margin:0 0 12px!important}
+/* ---- Revisores ---- */
+.cnc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cnc .opt{text-align:center;font-weight:600;min-height:58px}
+.edi .e-r{fill:none;stroke:#D98200;stroke-width:4;stroke-dasharray:7 5}.edi .e-n{fill:none;stroke:none}.edi .e-w{fill:var(--ink)}
+.edi .e-q{fill:none;stroke:var(--si5);stroke-width:1.8}.edi .e-kl{fill:none;stroke:var(--red);stroke-width:3}.edi .e-w2{fill:#fff}.edi .e-wl{fill:none;stroke:#fff;stroke-width:4}
+.edi .e-pe{fill:var(--line)}.edi .e-o{fill:var(--si5)}.edi .e-ok{fill:#2FA36B;fill-opacity:.28}.edi .e-g2{fill:var(--green);font-weight:700}
+.edi .e-sg{fill:#0E7446}.edi .e-sgt{fill:#fff;font-weight:700}.edi .e-ar{fill:none;stroke:var(--line);stroke-width:7}.edi .e-arok{fill:none;stroke:#2FA36B;stroke-width:7}
+.edi .e-nd{stroke:var(--red);stroke-width:4;stroke-linecap:round}.edi .e-wa{fill:color-mix(in srgb,var(--si5) 22%,var(--surface));stroke:var(--si5);stroke-width:2}
+.edi .e-mg{fill:none;stroke:var(--red);stroke-width:6;stroke-linecap:round}.edi .e-n2{fill:#10161C}.edi .e-gl{fill:#C9F7A8}.edi .e-n3{fill:#10161C;font-weight:700}.edi .e-dk{fill:#1B242D}.edi .e-wt{fill:#E6EBEF;font-weight:600}
+.sqr b+small{margin-top:3px}
 </style>
 </head>
 <body>
@@ -1261,9 +1273,9 @@ const ACH=[
  {id:'nh5',g:'k',ic:'✎',t:'Sin chuleta',d:'Completa 5 casos sin abrir pistas.',p:()=>[CASES.filter(c=>cst.done[c.id]&&!(cst.hint||{})[c.id]).length,5]},
  {id:'sec1',g:'k',ic:'▦',t:'Sectorizador',d:'Un ejercicio de «Sectoriza tú» sin fallos.',p:()=>[nk(store.secOk)+(store.secGen||0),1]},
  {id:'secall',g:'k',ic:'▦★',t:'Sectorizador experto',d:'Los 12 edificios de «Sectoriza tú», sin fallos.',p:()=>[SEC.filter(r=>(store.secOk||{})[r.id]).length,SEC.length]},
- {id:'rev1',g:'k',ic:'⚑',t:'Ojo de revisor',d:'Una revisión sin errores ni falsas alarmas.',p:()=>[nk(store.revOk)+(store.revGen||0),1]},
+ {id:'rev1',g:'k',ic:'⚑',t:'Ojo de revisor',d:'Una revisión sin errores ni falsas alarmas.',p:()=>[nk(store.revOk)+(store.revGen||0)+(store.pciOk||0),1]},
  {id:'pci1',g:'k',ic:'⚑',t:'Ojo de instalador',d:'Una revisión de PCI sin errores ni falsas alarmas.',p:()=>[store.pciOk||0,1]},
- {id:'revall',g:'k',ic:'⚑⚑',t:'Revisor de planos',d:'Las 4 revisiones fijas (R1 a R4), sin errores.',p:()=>[nk(store.revOk),REV.length]},
+ {id:'revall',g:'k',ic:'⚑⚑',t:'Revisor de planos',d:'Los 10 proyectos de «Revisor de planos», sin fallos.',p:()=>[REV.filter(r=>(store.revOk||{})[r.id]).length,REV.length]},
  {id:'gen10',g:'k',ic:'⚄',t:'Sin repetir',d:'10 revisiones o sectorizaciones aleatorias sin fallos.',p:()=>[(store.revGen||0)+(store.secGen||0),10]}
 ];
 const RANKS=[[0,'Becario'],[3,'Delineante'],[8,'Proyectista'],[15,'Jefe de proyecto'],[22,'Ingeniero firmante'],[30,'Revisor de bomberos']];
@@ -1301,80 +1313,6 @@ function achView(){
 const mk=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="13" class="mkc"/><text x="${x}" y="${y+5}" class="mkt" text-anchor="middle">${n}</text>`;
 
 /* ---------- 1. Modo revisor ---------- */
-const REV=[
-{id:'r1',title:'Sótano de garaje de un edificio de viviendas',
- enun:'Edificio de viviendas con altura de evacuación de 20 m. Sótano de aparcamiento de 1.200 m² y 40 plazas con ventilación mecánica. La escalera común y el ascensor bajan al sótano (3,00 m de desnivel). Revisa lo que ha dejado definido el proyecto y marca lo que esté mal.',
- svg:sv(600,300,rm(30,30,540,240,'','zn')+tx(260,170,'Aparcamiento · 1.200 m²','t')+rm(30,30,120,80,'Trasteros','zn','130 m²')+rm(150,30,70,80,'','zn')+tx(185,75,'Cont.','tn')+rm(430,30,140,90,'','zn')+tx(500,62,'Escalera','tn')+rm(500,120,70,60,'','fu')+tx(535,154,'Asc.','tn')+dq(80,106,30,8)+dq(426,70,8,30)+dq(496,135,8,30)+mk(95,135,3)+mk(185,135,4)+mk(410,55,1)+mk(500,95,2)+mk(470,150,5)+mk(300,250,6)+mk(60,250,7)+mk(200,210,8)),
- items:[
- {t:'Puerta del garaje a la escalera: EI2 30-C5, a través de vestíbulo de independencia.',bad:false,e:'Correcto: vestíbulo obligatorio (garaje con otro uso y escalera especialmente protegida) y puertas a la cuarta parte de 120, mínimo EI2 30-C5.',r:'SI 1-1, Tablas 1.1 y 1.2; Anejo SI A'},
- {t:'Escalera: protegida en todo su recorrido, sin vestíbulo en el sótano.',bad:true,e:'Mal: la escalera común garaje-portal que salva más de 2,80 m debe ser especialmente protegida, con vestíbulo en el sótano.',r:'SI 3-5, Tabla 5.1 y comentario'},
- {t:'Trasteros (suma 130 m²): riesgo bajo, puerta EI2 45-C5 directa al garaje.',bad:true,e:'Mal: entre 100 y 500 m² es riesgo medio, con vestíbulo y 2 × EI2 30-C5, EI 120 y R 120.',r:'SI 1-2, Tablas 2.1 y 2.2'},
- {t:'Cuarto de contadores: riesgo bajo, EI 90, puerta EI2 45-C5 sin vestíbulo.',bad:false,e:'Correcto: riesgo bajo en todo caso; dentro del garaje no necesita vestíbulo por ser riesgo bajo.',r:'SI 1-2, Tablas 2.1 y 2.2; comentario'},
- {t:'Ascensor: puertas de cabina normales, abre directamente al garaje.',bad:true,e:'Mal: en aparcamiento el acceso al ascensor exige siempre vestíbulo de independencia.',r:'SI 1-1.4'},
- {t:'Una sola salida de planta; recorrido máximo medido: 33 m.',bad:false,e:'Correcto: 1.200 / 40 = 30 personas (≤ 100) y 33 m ≤ 35 m para aparcamiento con una salida.',r:'SI 3-3, Tabla 3.1'},
- {t:'Paredes y techo del garaje: EI 120 / REI 120.',bad:false,e:'Correcto: aparcamiento, EI 120.',r:'SI 1-1, Tabla 1.2'},
- {t:'Control de humo: extracción de 120 l/plaza·s.',bad:true,e:'Mal: la ventilación del HS 3 como control de humo exige 150 l/plaza·s de extracción (120 es la aportación máxima).',r:'SI 3-8.2'}]},
-{id:'r2',title:'Planta de oficinas',
- enun:'Planta 6.ª de oficinas, altura de evacuación 22 m. 2.700 m² construidos, incluidas dos escaleras protegidas de 25 m² y una reprografía de 40 m² con 3,00 m de altura. Revisa la propuesta.',
- svg:sv(600,300,rm(30,30,540,240,'','zn')+tx(300,150,'Oficina · 2.700 m²','t')+rm(30,200,70,70,'','vi')+tx(65,240,'E1','tn')+rm(500,200,70,70,'','vi')+tx(535,240,'E2','tn')+rm(220,200,80,70,'','zn')+tx(260,240,'Reprogr.','tn')+mk(300,60,1)+mk(535,180,2)+mk(65,180,3)+mk(120,230,4)+mk(260,180,5)+mk(420,120,6)+mk(150,80,7)+mk(470,60,8)),
- items:[
- {t:'Toda la planta forma un único sector.',bad:true,e:'Mal: 2.700 − 50 − 40 = 2.610 m² > 2.500 m². Hay que dividir en dos sectores.',r:'SI 1-1, Tabla 1.1 y punto 2'},
- {t:'Escaleras protegidas.',bad:false,e:'Correcto: Administrativo con 14 < h ≤ 28 m.',r:'SI 3-5, Tabla 5.1'},
- {t:'La escalera E1 se abre directamente a la zona de puestos de trabajo.',bad:true,e:'Mal: el acceso debe hacerse desde circulaciones comunes sin ocupación propia; una oficina diáfana no lo es.',r:'Anejo SI A; comentario «Acceso a escaleras protegidas desde oficinas diáfanas»'},
- {t:'Puertas de acceso a las escaleras: EI2 30-C5.',bad:true,e:'Mal: escalera protegida, puertas EI2 60-C5.',r:'Anejo SI A, Escalera protegida'},
- {t:'Reprografía (120 m³): riesgo bajo, EI 90, puerta EI2 45-C5.',bad:false,e:'Correcto: 40 × 3 = 120 m³, entre 100 y 200 m³, riesgo bajo.',r:'SI 1-2, Tabla 2.1 (Administrativo)'},
- {t:'Recorrido máximo hasta una salida de planta: 47 m (dos salidas).',bad:false,e:'Correcto: con varias salidas, máximo 50 m.',r:'SI 3-3, Tabla 3.1'},
- {t:'Un despacho al fondo de un pasillo tiene 28 m hasta el punto donde se abren dos alternativas.',bad:true,e:'Mal: ese tramo no puede superar la longitud de una sola salida, 25 m.',r:'SI 3-3, Tabla 3.1'},
- {t:'Sin columna seca.',bad:false,e:'Correcto: se exige a partir de 24 m de altura de evacuación; aquí 22 m.',r:'SI 4-1, Tabla 1.1'}]},
-{id:'r3',title:'Restaurante en planta baja',
- enun:'Restaurante (Pública Concurrencia) de 300 m² construidos en la planta baja de un edificio de viviendas con altura de evacuación de 12 m. Comedor de 180 m² útiles de público sentado. Cocina con 48 kW computables y sin extinción automática.',
- svg:sv(600,300,rm(30,30,360,240,'Comedor','zn','180 m² útiles')+rm(390,30,180,240,'Cocina','zn','48 kW')+`<rect x="180" y="266" width="70" height="8" class="sg"/>`+mk(210,60,1)+mk(130,200,2)+mk(215,245,3)+mk(290,245,4)+mk(480,200,5)+mk(480,60,6)+mk(330,90,7)),
- items:[
- {t:'Local sectorizado con EI 90 respecto a las viviendas.',bad:false,e:'Correcto: Pública Concurrencia sobre rasante con h ≤ 15 m, EI 90.',r:'SI 1-1, Tabla 1.2'},
- {t:'Ocupación del comedor: 120 personas.',bad:false,e:'Correcto: 180 / 1,5 = 120.',r:'SI 3-2, Tabla 2.1'},
- {t:'Una única puerta de salida de 1,20 m.',bad:true,e:'Mal: con más de 100 personas hace falta más de una salida.',r:'SI 3-3, Tabla 3.1'},
- {t:'Las puertas de salida abren hacia dentro.',bad:true,e:'Mal: más de 100 personas, o recinto con más de 50 ocupantes, obliga a abrir en sentido de la evacuación.',r:'SI 3-6.3'},
- {t:'Cocina: riesgo medio, vestíbulo y 2 × EI2 30-C5.',bad:false,e:'Correcto: 30 < P ≤ 50 kW sin extinción, riesgo medio.',r:'SI 1-2, Tablas 2.1 y 2.2'},
- {t:'Conducto de extracción de humos por el interior del edificio sin resistencia al fuego.',bad:true,e:'Mal: al salir de un local de riesgo medio, sin compuertas, debe ser EI 120 (i→o) por el sector exterior, además de cumplir la nota (3).',r:'SI 1-2, nota (3); comentario «Conductos EI 30 de extracción…»'},
- {t:'Sin BIE.',bad:false,e:'Correcto: en Pública Concurrencia se exigen a partir de 500 m² construidos.',r:'SI 4-1, Tabla 1.1'}]},
-{id:'r4',title:'Hotel de cinco plantas',
- enun:'Hotel de planta baja + 4, altura de evacuación 12 m, 4.200 m² construidos y 80 plazas. Revisa la propuesta de evacuación y PCI.',
- svg:sv(600,300,rm(30,120,540,50,'Pasillo','cor')+[0,1,2,3,4,5,6,7].map(i=>rm(30+i*67.5,40,67.5,80,'','zn')+rm(30+i*67.5,170,67.5,80,'','zn')).join('')+rm(30,120,40,50,'','vi')+rm(530,120,40,50,'','vi')+mk(50,105,1)+mk(130,140,2)+mk(300,140,3)+mk(200,205,4)+mk(400,205,5)+mk(470,80,6)+mk(330,80,7)),
- items:[
- {t:'Dos escaleras no protegidas.',bad:true,e:'Mal: en Residencial Público la escalera no protegida solo vale para «baja más una»; con cuatro plantas, protegidas.',r:'SI 3-5, Tabla 5.1'},
- {t:'Puertas de habitación EI2 30-C5.',bad:false,e:'Correcto: establecimiento de más de 500 m².',r:'SI 1-1, Tabla 1.1 (Residencial Público)'},
- {t:'Recorrido máximo desde la puerta de habitación más lejana: 34 m.',bad:false,e:'Correcto: con varias salidas y ocupantes que duermen, máximo 35 m.',r:'SI 3-3, Tabla 3.1'},
- {t:'Paredes entre habitaciones EI 30.',bad:true,e:'Mal: las habitaciones de alojamiento requieren paredes EI 60.',r:'SI 1-1, Tabla 1.1 (Residencial Público)'},
- {t:'Sin BIE.',bad:true,e:'Mal: más de 1.000 m² o más de 50 alojados obliga a BIE (25 mm).',r:'SI 4-1, Tabla 1.1'},
- {t:'Sin extinción automática.',bad:false,e:'Correcto: se exige con h > 28 m o más de 5.000 m².',r:'SI 4-1, Tabla 1.1'},
- {t:'Sistema de detección y alarma.',bad:false,e:'Correcto: obligatorio por superar 500 m².',r:'SI 4-1, Tabla 1.1'}]}
-];
-function revList(){
-  app.innerHTML=`<h2>Revisor de planos</h2><p class="lead">Te paso una propuesta como si fuera un plano de arquitectura. Marca los puntos que no cumplen.</p>
-  <div class="modes" style="margin-bottom:12px"><button class="btn" id="rgen">Propuesta aleatoria</button></div>
-  <div class="clist">${REV.map((r,i)=>`<button class="citem" data-r="${i}"><span class="cn">R${i+1}</span><span class="ct"><b>${esc(r.title)}</b><small>${r.items.length} puntos a revisar</small></span><span class="cd">${(store.revOk||{})[r.id]?'✓ Sin errores':''}</span></button>`).join('')}</div>
-  <div class="nav"><button class="btn sec" id="h">Volver</button></div>`;
-  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>revView(+b.dataset.r));document.getElementById('rgen').onclick=()=>revView(genRev());document.getElementById('h').onclick=home;window.scrollTo(0,0);
-}
-function revView(i){
-  const r=typeof i==='number'?REV[i]:i;
-  app.innerHTML=`<div class="card ${r.b?'rvg':''}"><div class="meta"><span class="tag" style="--c:var(--red)">Revisor de planos</span><span>${r.gen?'Aleatoria':'R'+(i+1)}</span></div><h2 style="margin-top:0">${esc(r.title)}</h2>
-  <div class="schw">${r.svg}</div><p>${esc(r.enun)}</p>
-  <div class="rvl">${r.items.map((it,k)=>`<label class="rvi" data-k="${k}"><input type="checkbox"><span class="rvn">${k+1}</span><span class="rvt">${esc(it.t)}<span class="rvf"></span></span></label>`).join('')}</div>
-  <p class="lead" style="margin-top:12px">Marca solo los que no cumplen.${r.b?' Al tocar un punto, el dibujo te señala de qué parte habla.':''}</p>
-  <div class="modes"><button class="btn" id="chk">Corregir</button></div><div id="res"></div>
-  <div class="nav"><button class="btn sec" id="back">Revisiones</button>${r.gen?'<button class="btn" id="again">Otra aleatoria</button>':''}</div></div>`;
-  if(r.b){const w=app.querySelector('.schw');app.querySelectorAll('.rvi').forEach(l=>l.addEventListener('click',()=>{w.innerHTML=edif(r.b,r.items[+l.dataset.k].z);app.querySelectorAll('.rvi').forEach(x=>x.classList.toggle('sel',x===l))}))}
-  document.getElementById('back').onclick=revList;if(r.gen)document.getElementById('again').onclick=()=>revView(r.id==='pcigen'?genRevPCI():genRev());
-  document.getElementById('chk').onclick=e=>{e.target.disabled=true;let hit=0,miss=0,fp=0;
-   app.querySelectorAll('.rvi').forEach(l=>{const it=r.items[+l.dataset.k],m=l.querySelector('input').checked;l.querySelector('input').disabled=true;
-    let cls,lab;if(it.bad&&m){hit++;cls='ok';lab='Error detectado'}else if(it.bad&&!m){miss++;cls='ko';lab='Error que se te ha escapado'}else if(!it.bad&&m){fp++;cls='ko';lab='Esto sí cumplía'}else{cls='ok';lab='Correcto, cumple'}
-    topRec(it.tp,(it.bad===m));l.classList.add(cls);l.querySelector('.rvf').innerHTML=`<b>${lab}.</b> ${esc(it.e)} <span class="ref">${esc(it.r)}</span> ${doubtBtn('Revisor · '+r.title,it.t)}`});
-   const tot=r.items.filter(x=>x.bad).length,perfect=hit===tot&&!fp;markDay();
-   if(perfect){if(r.id==='pcigen')store.pciOk=(store.pciOk||0)+1;if(r.gen)store.revGen=(store.revGen||0)+1;else{store.revOk=store.revOk||{};store.revOk[r.id]=1}}save();checkAch();
-   document.getElementById('res').innerHTML=`<div class="fb ${perfect?'':'ko'}"><h3>${hit}/${tot} errores encontrados${fp?` · ${fp} falsa${fp>1?'s':''} alarma${fp>1?'s':''}`:''}</h3><p>${perfect?'Revisión limpia. Así se revisa un plano.':'Revisa los puntos en rojo: son los que en obra acaban en un cambio de puerta o en un vestíbulo que no cabe.'}</p></div>`};
-  window.scrollTo(0,0);
-}
 
 /* ---------- 2. Sectoriza tú ---------- */
 
@@ -1534,8 +1472,8 @@ function doubtsView(){
 /* ---------- Generador de propuestas ---------- */
 const RE_OPT=['No es local de riesgo especial','Riesgo bajo: EI 90, puerta EI2 45-C5','Riesgo medio: vestíbulo y 2 × EI2 30-C5','Riesgo alto: vestíbulo y 2 × EI2 45-C5'];
 function lvlOf(v,lim){let k=0;lim.forEach((l,i)=>{if(v>l)k=i+1});return k}
-function genRev(){const c=genScenario();c.F.sort((x,y)=>x.s-y.s);const nb=rnd(2,4);const bad=new Set(shuffle([...c.F.keys()]).slice(0,nb));
-  return {id:'rgen',gen:true,title:'Propuesta aleatoria · '+c.N,enun:c.enun+' Revisa lo que ha dejado definido el proyecto y marca lo que esté mal.',svg:c.svg,b:c.b,
+function genRev(u){const c=genScenario(u);c.F.sort((x,y)=>x.s-y.s);const nb=rnd(2,4);const bad=new Set(shuffle([...c.F.keys()]).slice(0,nb));
+  return {id:'rgen',gen:true,title:c.N.charAt(0).toUpperCase()+c.N.slice(1)+' · planta baja + '+c.pl,enun:c.enun,svg:c.svg,b:c.b,
    items:c.F.map((f,k)=>{if(f.rev)return {z:f.z,t:f.rev.t,bad:f.rev.bad,e:f.e,r:f.r,tp:f.t};const b=bad.has(k);return {z:f.z,t:f.l+': '+(b?pick(f.wr):f.ok)+'.',bad:b,e:(b?'Lo correcto es: '+f.ok+'. ':'')+f.e,r:f.r,tp:f.t}})}}
 const optSort=o=>{const v=x=>x==='Sí'?-2:x==='No'?-1:ESC3.includes(x)?ESC3.indexOf(x):/^(No es riesgo)/.test(x)?0:/riesgo bajo/i.test(x)?1:/riesgo medio/i.test(x)?2:/riesgo alto/i.test(x)?3:parseFloat((x.match(/\d+(?:[.,]\d+)?/)||['999'])[0].replace('.','').replace(',','.'));return o.slice().sort((a,b)=>v(a)-v(b))};
 function genSec(u){const c=genScenario(u);const pk=[2,2,2,3,2].flatMap((n,s)=>{const L=c.all.filter(f=>f.s===s);const keep=new Set(shuffle(L).slice(0,n));return L.filter(f=>keep.has(f))});
@@ -1619,7 +1557,8 @@ function authSheet(mode,first,msg,ex){ex=ex||{};
   ${rcod?'<label class="fl">Código de recuperación<input id="au-r" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>':''}
   ${rmail||cmail?'<label class="fl">Código del correo<input id="au-r" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>':''}
   ${rsel||cmail?'':`<label class="fl">${rec?'Contraseña nueva':'Contraseña'}<input id="au-p" name="password" type="password" autocomplete="${entrar?'current-password':'new-password'}" maxlength="100"></label>`}
-  ${crear?`<p class="lead" style="margin-top:-4px">Usuario: de 3 a 20 caracteres (letras, números, punto, guion). Contraseña: mínimo 6.</p>
+  ${crear||rcod||rmail?'<p class="pwa"><b>No uses una contraseña que ya tengas en otro sitio</b> (correo, banco, trabajo…). Inventa una solo para esta app.</p>':''}
+  ${crear?`<p class="lead">Usuario: de 3 a 20 caracteres (letras, números, punto, guion). Contraseña: mínimo 6.</p>
   <label class="fl">Correo (opcional)<input id="au-m" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100"></label>
   <label class="fl" id="au-m2w" hidden>Repite el correo<input id="au-m2" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100"></label>
   <p class="lead" style="margin-top:-4px">Solo se usa para recuperar tu contraseña. Te enviaremos un código para comprobar que el correo existe. Si no lo pones, te daremos un código para apuntar.</p>`:''}
@@ -1997,7 +1936,7 @@ const SEC=[
  D(4,'edif','¿BIE y detección?',['Las dos, siempre','Según la superficie','Solo detección'],0,'En Hospitalario, BIE y sistema de detección y alarma en todo caso.',T41,'Dotación PCI'),
  D(4,'edif','¿Columna seca?',SN,1,'En Hospitalario se exige con h > 15 m. Aquí hay 10,5 m.',T41,'Dotación PCI')]}
 ];
-const GUN=[['','Cualquiera'],['viv','Viviendas'],['adm','Oficinas'],['rp','Hotel'],['doc','Colegio'],['com','Comercial'],['hos','Residencia']];let gUso='';
+/*GUN*/const GUN=[['','Cualquiera'],['viv','Viviendas'],['adm','Oficinas'],['rp','Hotel'],['doc','Colegio'],['com','Comercial'],['hos','Residencia']];let gUso='';
 function secList(){session=null;document.body.classList.remove('exam');
   const op=[1,2,3].find(l=>SEC.some(r=>r.lvl===l&&!(store.secOk||{})[r.id]))||1;
   app.innerHTML=`<h2 style="margin-top:4px">Sectoriza tú</h2><p class="lead">Un edificio y una decisión cada vez, en el orden de un proyecto real. El dibujo te marca la zona de la que se habla y te corrijo al momento.</p>
@@ -2047,6 +1986,230 @@ function secView(i){
      <div class="nav"><button class="btn sec" id="back">Ejercicios</button>${ok<N&&!r.gen?'<button class="btn" id="again">Repetir</button>':r.gen?'<button class="btn" id="again">Otro edificio</button>':nxt>=0?'<button class="btn" id="nxt">Siguiente ejercicio</button>':''}</div>`;
     bind({'back':secList,'again':()=>secView(r.gen?genSec(gUso):i),'nxt':()=>secView(nxt)});window.scrollTo(0,0)};
   intro();
+}
+/* =========== REVISORES: un punto cada vez =========== */
+const CNC=['Cumple','No cumple'];
+/* Planta esquemática. r: recintos [x,y,w,h,nombre,dato,zona,clase]; d: puertas [x,y,w,h,zona]; p: recorridos [trazado,zona,x,y,texto] */
+function planta(b,z){
+  const t=(x,y,s,c,fs=12.5)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" class="${c}">${esc(s)}</text>`;let o='',hi='';
+  b.r.forEach(([x,y,w,h,n,s,k,c])=>{o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c||'e-c'}"/>`;if(n)o+=t(x+w/2,y+h/2+(s?-3:4),n,'e-t',w<62?10.5:12.5);if(s)o+=t(x+w/2,y+h/2+12,s,'e-s',w<62?10:11);if(k&&k===z)hi+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" class="e-z"/>`});
+  (b.p||[]).forEach(([d,k,x,y,s])=>{if(k===z)hi+=`<path d="${d}" class="e-r"/>`+(s?`<rect x="${x-22}" y="${y-13}" width="44" height="18" rx="4" class="e-b"/>`+t(x,y,s,'e-h'):'')});
+  (b.d||[]).forEach(([x,y,w,h,k])=>{o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="e-k"/>`;if(k&&k===z)hi+=`<rect x="${x-6}" y="${y-6}" width="${w+12}" height="${h+12}" rx="3" class="e-z"/>`});
+  return `<svg viewBox="0 0 360 ${b.H||200}" class="edi" role="img" aria-label="Planta esquemática">${o}${hi}</svg>`}
+const P=(z,t,bad,e,r,tp,s=0)=>({z,t,bad,e,r,tp,s});
+const RLV={1:['Nivel 1 · Planta baja','Pocos puntos y un solo uso.'],2:['Nivel 2 · Planta tipo y garaje','Evacuación, sectores y puertas.'],3:['Nivel 3 · Edificio completo','Todo mezclado y valores al límite.']};
+const REV=[
+{id:'r5',lvl:1,title:'Planta baja de un bloque de viviendas',enun:'Edificio de viviendas de planta baja + 5, con altura de evacuación de 15 m. En planta baja están el cuarto de basuras (12 m²), los contadores eléctricos y los trasteros (110 m² en total).',
+ pl:{r:[[20,15,320,170,'','','edif','e-a'],[20,15,90,75,'Basuras','12 m²','bas'],[20,90,90,95,'Contadores','eléctricos','con'],[230,15,110,170,'Trasteros','110 m²','tra'],[140,15,60,75,'Escalera','','esc','e-e'],[110,90,120,95,'Portal','','por']],d:[[107,40,7,24],[107,125,7,24],[227,125,7,24],[158,87,24,7]]},items:[
+ P('bas','Basuras: riesgo bajo, EI 90 y puerta EI2 45-C5.',false,'De 5 a 15 m² es riesgo bajo.','SI 1-2, Tablas 2.1 y 2.2','Riesgo especial'),
+ P('con','Contadores: no es local de riesgo especial, puerta normal.',true,'El cuarto de contadores eléctricos es riesgo bajo en todo caso: EI 90 y puerta EI2 45-C5.','SI 1-2, Tablas 2.1 y 2.2','Riesgo especial'),
+ P('tra','Trasteros: riesgo bajo, con una puerta EI2 45-C5.',true,'De 100 a 500 m² es riesgo medio: EI 120, vestíbulo y dos puertas EI2 30-C5.','SI 1-2, Tablas 2.1 y 2.2','Riesgo especial'),
+ P('esc','Escalera no protegida.',true,'En vivienda solo hasta 14 m. Con 15 m, protegida.','SI 3-5, Tabla 5.1','Escaleras'),
+ P('edif','Paredes entre viviendas: EI 60.',false,'Es la separación exigida entre viviendas.','SI 1-1, Tabla 1.1','Sectores'),
+ P('edif','Sin columna seca.',false,'En vivienda se exige con h > 24 m. Aquí hay 15 m.','SI 4-1, Tabla 1.1','Dotación PCI')]},
+{id:'r3',lvl:1,title:'Restaurante en planta baja',enun:'Restaurante de 300 m² construidos en la planta baja de un edificio de viviendas con altura de evacuación de 12 m. Comedor de 180 m² útiles para público sentado. Cocina con 48 kW computables, sin extinción automática.',
+ pl:{r:[[20,15,320,170,'','','edif','e-a'],[20,15,215,170,'Comedor','180 m² útiles','com'],[235,15,105,170,'Cocina','48 kW','coc']],d:[[100,182,44,7,'sal'],[232,85,7,28]],p:[['M300 60V-2','cam',300,40,'Humos']]},items:[
+ P('edif','Separación con las viviendas: EI 90.',false,'Pública Concurrencia con h ≤ 15 m: EI 90.','SI 1-1, Tabla 1.2','Sectores'),
+ P('coc','Cocina: riesgo medio, con vestíbulo y dos puertas EI2 30-C5.',false,'De 30 a 50 kW sin extinción automática: riesgo medio.','SI 1-2, Tablas 2.1 y 2.2','Riesgo especial'),
+ P('cam','Conducto de humos de la cocina por dentro del edificio, de chapa sin resistencia al fuego.',true,'Por dentro del edificio necesita como mínimo EI 30. Y al atravesar elementos que separan sectores debe aportar la resistencia de ese elemento, sin compuertas.','SI 1-2, Tabla 2.1, nota (3); SI 1-3.2','Riesgo especial'),
+ P('com','Ocupación del comedor: 120 personas.',false,'180 / 1,5 = 120.','SI 3-2, Tabla 2.1','Ocupación'),
+ P('sal','Una única salida del comedor, de 1,20 m.',true,'Con más de 100 personas hacen falta al menos dos salidas.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('sal','La puerta de salida abre hacia dentro.',true,'Con más de 50 ocupantes en el recinto debe abrir hacia la calle.','SI 3-6.3','Anchuras y puertas'),
+ P('edif','Sin BIE.',false,'Se exigen a partir de más de 500 m² construidos.','SI 4-1, Tabla 1.1','Dotación PCI')]},
+{id:'r6',lvl:1,title:'Tienda de 600 m²',enun:'Tienda de 600 m² construidos en los bajos de un edificio de viviendas con altura de evacuación de 12 m. Zona de venta de 440 m² útiles, sin carros. Dos salidas a la calle.',
+ pl:{r:[[20,15,320,170,'','','edif','e-a'],[20,15,250,170,'Zona de venta','440 m² útiles','ven'],[270,15,70,170,'Almacén','']],d:[[60,182,30,7,'sal'],[200,182,30,7,'sal']],p:[['M40 60H250','pas',145,50,'1,20 m'],['M255 30V160H215V178','rec',232,120,'42 m']]},items:[
+ P('edif','Sector propio, separado con EI 90.',false,'Es otro establecimiento, y Comercial con h ≤ 15 m pide EI 90.','SI 1-1, Tablas 1.1 y 1.2','Sectores'),
+ P('ven','Ocupación de la zona de venta: 88 personas.',true,'En planta baja son 2 m² por persona: 440 / 2 = 220. Los 5 m² son para ventas sin gran afluencia, como muebles o vehículos.','SI 3-2, Tabla 2.1','Ocupación'),
+ P('sal','Dos salidas de 0,90 m cada una.',true,'Con una bloqueada, la otra debe admitir a las 220 personas: 220 / 200 = 1,10 m.','SI 3-4.1 y Tabla 4.1','Anchuras y puertas'),
+ P('rec','Recorrido más largo hasta una salida: 42 m.',false,'Con dos salidas, hasta 50 m.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('pas','Pasillos de venta de 1,20 m.',true,'Con más de 400 m² construidos de área de ventas y sin carros, 1,40 m. Los 1,20 m valen hasta 400 m².','SI 3-4.2, Tabla 4.1, nota (4)','Anchuras y puertas'),
+ P('edif','BIE de 25 mm.',false,'Comercial de más de 500 m²: sí, y de 25 mm.','SI 4-1, Tabla 1.1','Dotación PCI'),
+ P('edif','Sin detección automática.',false,'En Comercial se exige a partir de más de 2.000 m².','SI 4-1, Tabla 1.1','Dotación PCI')]},
+{id:'r1',lvl:2,title:'Garaje de un edificio de viviendas',enun:'Edificio de viviendas con altura de evacuación de 20 m. Garaje en sótano de 1.200 m² y 40 plazas con ventilación mecánica. La escalera común y el ascensor bajan al sótano, 3 m por debajo de la calle.',
+ pl:{r:[[20,15,320,170,'','','gar','e-a'],[20,15,88,62,'Trasteros','130 m²','tra'],[108,15,72,62,'Contad.','eléctr.','con'],[262,15,78,62,'Escalera','','esc','e-e'],[284,77,56,46,'Ascensor','','asc'],[90,120,120,40,'Garaje','1.200 m²','','e-b']],d:[[50,74,28,7,'tra'],[130,74,28,7,'con'],[259,32,7,28,'pes'],[281,86,7,28,'asc']],p:[['M35 170H245V46H257','rec',150,112,'33 m']]},items:[
+ P('tra','Trasteros: riesgo bajo, con puerta EI2 45-C5 directa al garaje.',true,'130 m² es riesgo medio: vestíbulo, dos puertas EI2 30-C5, EI 120 y estructura R 120.','SI 1-2, Tablas 2.1 y 2.2','Riesgo especial'),
+ P('con','Contadores: riesgo bajo, con puerta EI2 45-C5 y sin vestíbulo.',false,'Riesgo bajo en todo caso, y el riesgo bajo no pide vestíbulo.','SI 1-2, Tablas 2.1 y 2.2','Riesgo especial'),
+ P('gar','Paredes y techo del garaje: EI 120 y REI 120.',false,'Es lo que pide el uso Aparcamiento.','SI 1-1, Tabla 1.2','Sectores'),
+ P('pes','Paso a la escalera por vestíbulo, con puertas EI2 30-C5.',false,'Vestíbulo obligatorio, y puertas de la cuarta parte de 120.','SI 1-1, Tablas 1.1 y 1.2','Puertas y vestíbulos'),
+ P('asc','El ascensor abre directamente al garaje con puerta E 30.',true,'En aparcamiento el ascensor necesita siempre vestíbulo de independencia.','SI 1-1.4','Puertas y vestíbulos'),
+ P('esc','El tramo de escalera del garaje es solo protegido.',true,'En aparcamiento debe ser especialmente protegido. El comentario lo aplica a la escalera común que salva más de 2,80 m.','SI 3-5, Tabla 5.1 y comentario','Escaleras'),
+ P('rec','Una sola salida de planta, con recorrido máximo de 33 m.',false,'1.200 / 40 = 30 personas, y en aparcamiento con una salida se admiten 35 m.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('gar','Extracción de humos de 120 l/s por plaza.',true,'Son 150 l/s por plaza. Los 120 son la aportación máxima.','SI 3-8.2','Control de humo')]},
+{id:'r2',lvl:2,title:'Planta de oficinas de 2.700 m²',enun:'Sexta planta de un edificio de oficinas, a 22 m de altura de evacuación. Tiene 2.700 m² construidos, incluidas dos escaleras protegidas de 25 m² y una reprografía de 40 m² y 3 m de altura. Sin extinción automática.',
+ pl:{r:[[20,15,320,170,'','','pla','e-a'],[20,125,56,60,'E1','','esc','e-e'],[284,125,56,60,'E2','','esc','e-e'],[145,125,76,60,'Reprogr.','120 m³','rep'],[120,40,130,40,'Oficina diáfana','','','e-b'],[20,15,56,46,'Despacho','']],d:[[73,140,7,26,'pue'],[280,140,7,26,'pue'],[168,122,28,7]],p:[['M110 28V155H82','rec',112,105,'47 m'],['M48 40V85H105','sac',76,100,'28 m']]},items:[
+ P('pla','Toda la planta es un solo sector.',true,'2.700 menos 50 de escaleras y 40 de reprografía son 2.610 m², más de 2.500. Hacen falta dos sectores.','SI 1-1, Tabla 1.1 y SI 1-1.2','Sectores'),
+ P('rep','Reprografía de 120 m³: riesgo bajo, con puerta EI2 45-C5.',false,'De 100 a 200 m³: riesgo bajo.','SI 1-2, Tabla 2.1','Riesgo especial'),
+ P('pue','Puertas de las escaleras: EI2 30-C5.',true,'En una escalera protegida, EI2 60-C5.','Anejo SI A, Escalera protegida','Puertas y vestíbulos'),
+ P('pue','Las escaleras abren directamente a la zona de mesas.',true,'El acceso debe ser desde espacios de circulación comunes y sin ocupación propia. Una oficina diáfana no lo es.','Anejo SI A, Escalera protegida','Escaleras'),
+ P('esc','Escaleras protegidas.',false,'Administrativo entre 14 y 28 m: protegidas.','SI 3-5, Tabla 5.1','Escaleras'),
+ P('rec','Recorrido más largo hasta una escalera: 47 m.',false,'Con varias salidas, hasta 50 m.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('sac','Desde el despacho hay 28 m hasta poder elegir entre dos recorridos.',true,'Ese tramo no puede superar lo que se admite con una sola salida: 25 m.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('pla','Sin columna seca.',false,'Se exige con h > 24 m. Aquí hay 22 m.','SI 4-1, Tabla 1.1','Dotación PCI')]},
+{id:'r4',lvl:2,title:'Planta tipo de un hotel',enun:'Hotel de planta baja + 4, con altura de evacuación de 12 m, 4.200 m² construidos y 80 plazas. Todas las plantas de habitaciones son iguales.',
+ pl:{r:[...[0,1,2,3,4].flatMap(i=>[[20+i*64,15,64,60,i===1?'Hab.':'','','hab'],[20+i*64,125,64,60,i===3?'Hab.':'','','hab']]),[20,75,320,50,'Pasillo','','pas'],[20,75,48,50,'E1','','esc','e-e'],[292,75,48,50,'E2','','esc','e-e']],d:[0,1,2,3,4].flatMap(i=>[[42+i*64,72,20,6,'puh'],[42+i*64,122,20,6,'puh']]),p:[['M190 70V100H74','rec',140,94,'34 m']]},items:[
+ P('hab','Paredes entre habitaciones: EI 30.',true,'Las habitaciones de alojamiento necesitan paredes EI 60.','SI 1-1, Tabla 1.1','Sectores'),
+ P('puh','Puertas de habitación: EI2 30-C5.',false,'Obligatorias porque el hotel pasa de 500 m².','SI 1-1, Tabla 1.1','Puertas y vestíbulos'),
+ P('esc','Dos escaleras no protegidas.',true,'En Residencial Público la no protegida solo vale para baja más una. Aquí, protegidas.','SI 3-5, Tabla 5.1','Escaleras'),
+ P('rec','Recorrido más largo hasta una escalera: 34 m.',false,'Con ocupantes que duermen y varias salidas, hasta 35 m.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('pas','Sin BIE.',true,'Más de 1.000 m², o más de 50 alojados: BIE de 25 mm.','SI 4-1, Tabla 1.1','Dotación PCI'),
+ P('pas','Con sistema de detección y alarma.',false,'Obligatorio por superar 500 m².','SI 4-1, Tabla 1.1','Dotación PCI'),
+ P('pas','Sin extinción automática.',false,'Se exige con h > 28 m o más de 5.000 m².','SI 4-1, Tabla 1.1','Dotación PCI')]},
+{id:'r7',lvl:2,title:'Planta de aulas de primaria',enun:'Colegio de primaria de planta baja + 2, con altura de evacuación de 7 m y 1.100 m² construidos por planta (3.300 m² en total). Planta alta con seis aulas de 55 m² útiles y dos escaleras.',
+ pl:{r:[...[0,1,2].map(i=>[20+i*106.6,15,106.6,62,'Aula','55 m²','aul']),...[0,1,2].map(i=>[20+i*106.6,123,106.6,62,'Aula','55 m²','aul']),[20,77,320,46,'Pasillo','','pas'],[20,77,48,46,'E1','','esc','e-e'],[292,77,48,46,'E2','','esc','e-e']],p:[['M180 25V100H74','rec',130,96,'46 m']]},items:[
+ P('pas','Todo el edificio en un solo sector.',false,'Docente admite 4.000 m² por sector. Aquí hay 3.300 m².','SI 1-1, Tabla 1.1','Sectores'),
+ P('aul','Ocupación de las seis aulas: 33 personas.',true,'En aulas son 1,5 m² por persona: 6 × 55 / 1,5 = 220. Los 10 m² son para el conjunto de la planta o del edificio.','SI 3-2, Tabla 2.1','Ocupación'),
+ P('esc','Escaleras no protegidas.',false,'Docente hasta 14 m: se admiten.','SI 3-5, Tabla 5.1','Escaleras'),
+ P('rec','Recorrido más largo hasta una escalera: 46 m.',true,'En plantas de infantil y primaria el máximo es 35 m, no 50.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('pas','Sin BIE.',true,'Docente de más de 2.000 m²: BIE de 25 mm.','SI 4-1, Tabla 1.1','Dotación PCI'),
+ P('pas','Detectores solo en zonas de riesgo alto.',false,'Es lo que toca entre 2.000 y 5.000 m².','SI 4-1, Tabla 1.1','Dotación PCI')]},
+{id:'r8',lvl:3,title:'Torre de oficinas de 31 m',enun:'Edificio de oficinas de planta baja + 9, con altura de evacuación de 31 m y 1.200 m² construidos por planta (12.000 m² en total). 100 personas por planta. Sin extinción automática.',
+ b:{n:9,h:31,up:'Oficinas',e2:1,pb:[{t:'Vestíbulo'}]},items:[
+ P('up','Un sector cada dos plantas.',false,'2 × 1.200 = 2.400 m², por debajo de 2.500.','SI 1-1, Tabla 1.1','Sectores'),
+ P('up','Forjados entre sectores: REI 90.',true,'Administrativo con h > 28 m: REI 120.','SI 1-1, Tabla 1.2','Sectores'),
+ P('esc','Dos escaleras protegidas.',true,'Por encima de 28 m, especialmente protegidas: con vestíbulo en cada acceso.','SI 3-5, Tabla 5.1','Escaleras'),
+ P('up','Refugio por planta: 1 plaza de silla de ruedas y 3 de otra movilidad reducida.',true,'La de silla está bien (una por cada 100). De las otras, una por cada 33 o fracción: 100 / 33 = 3,03, son 4.','SI 3-9.1','Discapacidad'),
+ P('edif','Con ascensor de emergencia.',false,'Hay plantas con h > 28 m.','SI 4-1, Tabla 1.1','Dotación PCI'),
+ P('edif','Con columna seca.',false,'h > 24 m.','SI 4-1, Tabla 1.1','Dotación PCI'),
+ P('edif','Detectores solo en zonas de riesgo alto.',true,'Administrativo de más de 5.000 m²: en todo el edificio.','SI 4-1, Tabla 1.1','Dotación PCI'),
+ P('edif','Sin extinción automática general.',false,'Se exige con h > 80 m.','SI 4-1, Tabla 1.1','Dotación PCI'),
+ P('fach','Espacio de maniobra de los bomberos a 15 m de la fachada.',true,'Con más de 20 m de altura de evacuación, 10 m como máximo.','SI 5-1.2','Bomberos')]},
+{id:'r9',lvl:3,title:'Viviendas, local y dos sótanos',enun:'Edificio de viviendas de planta baja + 7, con altura de evacuación de 22,4 m. Local comercial de 350 m² en planta baja. Dos plantas de garaje de 1.600 m² y 60 plazas cada una, y trasteros de 90 m². La escalera común baja al garaje.',
+ b:{n:7,h:22.4,up:'Viviendas',f:'at',baja:1,vi:1,pb:[{t:'Portal'},{t:'Local',s:'350 m²',k:'loc',w:1.8}],sot:[[{t:'Garaje',s:'1.600 m²',k:'gar',w:1.5},{t:'Trasteros',s:'90 m²',k:'tra'}],[{t:'Garaje −2',k:'gar'}]]},items:[
+ P('up','Sectores de viviendas separados con EI 90.',false,'Vivienda con 15 < h ≤ 28 m.','SI 1-1, Tabla 1.2','Sectores'),
+ P('loc','Local separado con EI 90.',true,'Comercial con 15 < h ≤ 28 m: EI 120. Cuenta la altura del edificio.','SI 1-1, Tabla 1.2','Sectores'),
+ P('loc','La salida habitual del local es por el portal.',true,'Un establecimiento Comercial necesita salidas habituales independientes de las zonas comunes, con cualquier superficie.','SI 3-1.1 a)','Recorridos y salidas'),
+ P('tra','Trasteros: riesgo bajo, con puerta EI2 45-C5.',false,'De 50 a 100 m²: riesgo bajo.','SI 1-2, Tablas 2.1 y 2.2','Riesgo especial'),
+ P('esc','Escalera de las viviendas protegida.',false,'Vivienda entre 14 y 28 m: protegida.','SI 3-5, Tabla 5.1','Escaleras'),
+ P('gar','Una salida por planta de garaje, con recorrido de 38 m.',true,'Con una sola salida el máximo en aparcamiento es 35 m.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('gar','Garaje sin zona de refugio ni paso accesible a otro sector.',true,'Las plantas de aparcamiento de más de 1.500 m² lo necesitan si no tienen salida de edificio accesible.','SI 3-9.1','Discapacidad'),
+ P('gar','Extracción total de humos: 18.000 l/s.',false,'120 plazas × 150 l/s = 18.000 l/s.','SI 3-8.2','Control de humo'),
+ P('gar','BIE de 45 mm en el garaje.',true,'Las BIE exigidas por uso Aparcamiento son de 25 mm.','SI 4-1, Tabla 1.1, nota (7)','Dotación PCI'),
+ P('edif','Sin columna seca.',false,'h de 22,4 m, sin pasar de 24, y menos de cuatro plantas bajo rasante.','SI 4-1, Tabla 1.1','Dotación PCI')]},
+{id:'r10',lvl:3,title:'Planta de una residencia de mayores',enun:'Residencia geriátrica, uso Hospitalario, de planta baja + 2, con altura de evacuación de 7 m. Planta de habitaciones de 1.600 m², sin salidas directas al exterior.',
+ pl:{r:[...[0,1,2,3].flatMap(i=>[[20+i*80,15,80,60,i===1?'Hab.':'','','hab'],[20+i*80,125,80,60,i===2?'Hab.':'','','hab']]),[20,15,160,170,'','','sec','e-n'],[180,15,160,170,'','','sec','e-n'],[20,75,320,50,'','','pas'],[186,75,100,50,'Pasillo','','','e-n'],[20,75,48,50,'E1','','esc','e-e'],[292,75,48,50,'E2','','esc','e-e'],[177,15,6,170,'','','mur','e-w']],d:[[175,86,10,28,'pmu'],...[0,1,2,3].flatMap(i=>[[(i<2?74:50)+i*80,72,20,6,'puh'],[(i<2?74:50)+i*80,122,20,6,'puh']])],p:[['M170 25V100H74','rec',118,94,'33 m'],['M240 178V108','sac',240,150,'18 m']]},items:[
+ P('sec','La planta se divide en dos sectores de 800 m².',false,'Hospitalización: al menos dos sectores por planta, de hasta 1.500 m².','SI 1-1, Tabla 1.1','Sectores'),
+ P('mur','Pared entre los dos sectores: EI 60.',true,'Hospitalario con h ≤ 15 m: EI 90.','SI 1-1, Tabla 1.2','Sectores'),
+ P('pmu','Puerta entre los dos sectores: EI2 45-C5.',false,'La mitad de los 90 minutos que exige la pared.','SI 1-1, Tabla 1.2','Puertas y vestíbulos'),
+ P('esc','Escaleras no protegidas.',true,'En hospitalización no se admiten, aunque la altura sea pequeña.','SI 3-5, Tabla 5.1','Escaleras'),
+ P('puh','Puertas de habitación de 0,90 m.',true,'En Hospitalario, 1,05 m también en las habitaciones.','SI 3-4.2, Tabla 4.1, nota (2)','Anchuras y puertas'),
+ P('pas','Pasillo de 2,20 m.',false,'Es la anchura mínima en Hospitalario.','SI 3-4.2, Tabla 4.1, nota (3)','Anchuras y puertas'),
+ P('rec','Recorrido más largo hasta una escalera: 33 m.',false,'En hospitalización, hasta 35 m.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('sac','18 m hasta poder elegir entre dos recorridos.',true,'En hospitalización, 15 m como máximo.','SI 3-3, Tabla 3.1','Recorridos y salidas'),
+ P('pas','Sin columna seca.',false,'En Hospitalario se exige con h > 15 m.','SI 4-1, Tabla 1.1','Dotación PCI')]}
+];
+/* Recorre los puntos de una revisión de uno en uno. cfg.dib(it,k,fin) dibuja; fin = ya respondido. */
+function revFlow(r,cfg){
+  const N=r.items.length,res=[];session=null;document.body.classList.add('exam');
+  const head=k=>`<div class="exh"><button class="exx" id="quit" aria-label="Salir de la revisión">${secX}</button><div class="bar"><i style="width:${100*Math.max(k,0)/N}%"></i></div><span class="cnt">${k<0?'':`${k+1} / ${N}`}</span></div>`;
+  const quit=()=>{document.getElementById('quit').onclick=cfg.back};
+  const step=k=>{const it=r.items[k];
+    app.innerHTML=`${head(k)}<div class="exq"><div class="edw" id="dib">${cfg.dib(it,k,false)}</div>
+     <div class="meta"><span class="tag" style="--c:var(--red)">${cfg.dice}</span>${r.enun?'<button class="lnk" id="dat">Ver datos</button>':''}</div>
+     <p class="q">${esc(it.t)}</p><div class="cnc">${CNC.map((o,j)=>`<button class="opt" data-i="${j}">${j?'✗':'✓'} ${o}</button>`).join('')}</div><div id="fb"></div></div>
+     <div class="dock"><button class="btn" id="next" disabled>¿Cumple o no cumple?</button></div>`;
+    quit();const dt=document.getElementById('dat');if(dt)dt.onclick=()=>uiAlert(r.enun);
+    const nx=document.getElementById('next');nx.onclick=()=>k+1<N?step(k+1):end();
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;const a=it.bad?1:0,g=+b.dataset.i===a;res[k]=g;topRec(it.tp,g);markDay();save();
+      app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===a)x.classList.add('ok')});if(!g)b.classList.add('ko');
+      document.getElementById('dib').innerHTML=cfg.dib(it,k,true);
+      document.getElementById('fb').innerHTML=`<div class="fb ${g?'':'ko'}"><h3>${g?'Bien visto: ':'No: '}${it.bad?'no cumple':'cumple'}</h3><span class="ref" style="margin-top:0">${esc(it.r)}</span><p>${esc(it.e)}</p>${doubtBtn('Revisor · '+r.title,it.t)}</div>`;
+      nx.disabled=false;nx.textContent=k+1<N?'Siguiente':'Ver informe';nx.focus({preventScroll:true});
+      const f=document.getElementById('fb').getBoundingClientRect(),ov=f.bottom-(innerHeight-90);if(ov>0)window.scrollBy({top:ov,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+    window.scrollTo(0,0)};
+  const end=()=>{document.body.classList.remove('exam');const ok=res.filter(Boolean).length;cfg.save(ok,N);save();checkAch();
+    const blk=(t,f)=>{const L=r.items.map((it,k)=>({it,k})).filter(x=>f(x.it));return L.length?`<h3 class="sqs">${t}</h3><div class="sqr">${L.map(({it,k})=>`<div class="${res[k]?'ok':'ko'}"><span aria-label="${res[k]?'Acertado':'Fallado'}">${res[k]?'✓':'✗'}</span><div><b>${esc(it.t)}</b>${it.bad?`<small>${esc(it.e)}</small>`:''}</div></div>`).join('')}</div>`:''};
+    app.innerHTML=`<h2 style="margin-top:4px">Informe de revisión</h2><p class="lead">${esc(r.title)}</p><p class="score" style="color:${ok===N?'var(--green)':ok/N>=.7?'var(--amber)':'var(--red)'}">${ok}/${N}</p><p class="lead">${ok===N?'Revisión limpia: ni un error se te ha escapado y ninguna falsa alarma.':'En rojo, los puntos que has juzgado mal.'}</p>
+     ${blk('Hay que corregir',x=>x.bad)}${blk('Está bien',x=>!x.bad)}
+     <div class="nav"><button class="btn sec" id="back">Revisiones</button>${cfg.more(ok,N)}</div>`;
+    bind({'back':cfg.back,...cfg.on});window.scrollTo(0,0)};
+  if(cfg.intro){app.innerHTML=`${head(-1)}<div class="exq"><span class="tag" style="--c:var(--red)">${cfg.tag}</span><h2 class="sqh">${esc(r.title)}</h2><div class="edw">${cfg.dib({},-1,false)}</div><p>${esc(r.enun)}</p><p class="lead">El proyecto define ${N} puntos. Di de cada uno si cumple o no cumple. El dibujo te marca de qué parte se habla.</p></div><div class="dock"><button class="btn" id="next">Empezar la revisión</button></div>`;
+    quit();document.getElementById('next').onclick=()=>step(0);window.scrollTo(0,0)}else step(0);
+}
+function revList(){session=null;document.body.classList.remove('exam');
+  const K=store.revOk||{},op=[1,2,3].find(l=>REV.some(r=>r.lvl===l&&!K[r.id]))||1;
+  app.innerHTML=`<h2 style="margin-top:4px">Revisor de planos</h2><p class="lead">Te llega un proyecto ya definido. Decide punto por punto si cumple, como si lo fueras a firmar.</p>
+  ${[1,2,3].map(l=>{const L=REV.filter(r=>r.lvl===l),d=L.filter(r=>K[r.id]).length;return `<details class="lvl" ${l===op?'open':''}><summary><div class="lvh"><div><b>${RLV[l][0]}</b><small>${RLV[l][1]}</small></div><span class="lvc">${d}/${L.length}</span></div><div class="bar"><i style="width:${100*d/L.length}%"></i></div></summary>
+   <div class="clist">${L.map((r,k)=>{const b=(store.revBest||{})[r.id];return `<button class="citem" data-r="${REV.indexOf(r)}"><span class="cn">${l}.${k+1}</span><span class="ct"><b>${esc(r.title)}</b><small>${r.items.length} puntos${!K[r.id]&&b?` · mejor resultado ${b}/${r.items.length}`:''}</small></span><span class="cd">${K[r.id]?'✓ Sin fallos':''}</span></button>`}).join('')}</div></details>`}).join('')}
+  <h2>Proyecto aleatorio</h2><p class="lead">Edificio, forma y errores distintos cada vez.</p>
+  <div class="chips" id="gu">${GUN.map(([k,v])=>`<button data-u="${k}" aria-pressed="${gUso===k}">${v}</button>`).join('')}</div>
+  <button class="btn" id="rgen" style="width:100%;margin-top:12px">Generar proyecto</button>
+  <div class="nav"><button class="btn sec" id="h">Volver</button></div>`;
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>revView(+b.dataset.r));
+  app.querySelectorAll('#gu button').forEach(b=>b.onclick=()=>{gUso=b.dataset.u;app.querySelectorAll('#gu button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  bind({'rgen':()=>revView(genRev(gUso)),'h':home});window.scrollTo(0,0);
+}
+function revView(i){
+  const r=typeof i==='number'?REV[i]:i,nxt=r.gen?-1:REV.findIndex(x=>!(store.revOk||{})[x.id]&&x.id!==r.id);
+  revFlow(r,{intro:true,tag:r.gen?'Proyecto aleatorio':RLV[r.lvl][0],dice:'El proyecto dice',back:revList,dib:it=>r.pl?planta(r.pl,it.z):edif(r.b,it.z),
+   save:(ok,N)=>{if(r.gen){if(ok===N)store.revGen=(store.revGen||0)+1}else{store.revBest=store.revBest||{};store.revBest[r.id]=Math.max(store.revBest[r.id]||0,ok);if(ok===N){store.revOk=store.revOk||{};store.revOk[r.id]=1}}},
+   more:(ok,N)=>r.gen?'<button class="btn" id="again">Otro proyecto</button>':ok<N?'<button class="btn" id="again">Repetir</button>':nxt>=0?'<button class="btn" id="nxt">Siguiente proyecto</button>':'',
+   on:{'again':()=>revView(r.gen?genRev(gUso):i),'nxt':()=>revView(nxt)}});
+}
+/* ---------- Revisor PCI: cada punto con su detalle acotado ---------- */
+const PS=(b,l)=>`<svg viewBox="0 0 360 200" class="edi" role="img" aria-label="${esc(l)}">${b}</svg>`;
+const pt=(x,y,s,c='e-t',a='middle',fs=12.5)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${fs}" class="${c}">${esc(s)}</text>`;
+const cota=(x1,x2,y,s)=>`<path d="M${x1} ${y-6}v12M${x1} ${y}H${x2}M${x2} ${y-6}v12" class="e-q"/><rect x="${(x1+x2)/2-34}" y="${y-10}" width="68" height="20" class="e-b"/>`+pt((x1+x2)/2,y+5,s,'e-h','middle',14);
+const PIC={ext:(x,y)=>`<rect x="${x-7}" y="${y+7}" width="14" height="31" rx="5" class="e-k"/><path d="M${x-3} ${y+7}V${y}h11" class="e-kl"/>`,pul:(x,y)=>`<rect x="${x-9}" y="${y}" width="18" height="18" rx="2" class="e-k"/><circle cx="${x}" cy="${y+9}" r="4" class="e-w2"/>`,
+ bie:(x,y)=>`<rect x="${x-20}" y="${y-22}" width="40" height="44" rx="2" class="e-k"/><circle cx="${x}" cy="${y}" r="13" class="e-wl"/><circle cx="${x}" cy="${y}" r="4" class="e-w2"/>`,col:(x,y)=>`<rect x="${x-19}" y="${y-14}" width="38" height="28" rx="2" class="e-k"/><circle cx="${x-8}" cy="${y}" r="6" class="e-w2"/><circle cx="${x+8}" cy="${y}" r="6" class="e-w2"/>`,
+ hid:(x,y)=>`<rect x="${x-7}" y="${y-30}" width="14" height="30" rx="4" class="e-k"/><rect x="${x-13}" y="${y-22}" width="26" height="7" rx="2" class="e-k"/>`,per:(x,y)=>`<g class="e-pe"><circle cx="${x}" cy="${y-118}" r="9"/><path d="M${x-11} ${y-105}h22v48h-4v57h-6v-54h-2v54h-6v-57h-4z"/></g>`};
+/* alzado con cota de altura; banda = [min,max] en cm, se pinta al corregir */
+const dAlt=(k,cm,nm,banda,ref)=>f=>{const g=182,s=.75,y=g-cm*s;return PS(`${f?`<rect x="20" y="${g-banda[1]*s}" width="320" height="${Math.max((banda[1]-banda[0])*s,4)}" class="e-ok"/>`+pt(334,g-banda[1]*s-5,banda[2],'e-g2','end',12):''}<path d="M0 ${g}H360" class="e-g"/>${PIC.per(80,g)}${PIC[k](185,y)}<path d="M${k==='ext'||k==='pul'?196:206} ${y}H250M240 ${y}V${g}M234 ${g}h12" class="e-q"/>`+pt(256,(y+g)/2+5,cm>=100&&k!=='ext'&&k!=='pul'||k==='col'?fmt(cm/100)+' m':cm+' cm','e-h','start',16)+pt(185,18,nm,'e-t')+pt(256,(y+g)/2+22,ref,'e-s','start',11),nm+' a '+cm+' cm')};
+/* pasillo en planta: aparatos [x,tipo] y cotas [x1,x2,texto] */
+const dPas=(ap,co,nm,pie)=>()=>PS(`<rect x="14" y="62" width="332" height="58" class="e-c"/>${ap.map(([x,k,t])=>(k==='sal'?`<rect x="${x-24}" y="70" width="48" height="19" rx="3" class="e-sg"/>`+pt(x,84,'SALIDA','e-sgt','middle',10.5):k==='pto'?`<circle cx="${x}" cy="100" r="7" class="e-o"/>`:k==='esc'?`<rect x="${x-26}" y="64" width="52" height="54" class="e-e"/>`+pt(x,95,'Escalera','e-t','middle',11):k==='escg'?`<rect x="${x-70}" y="64" width="140" height="54" class="e-e"/>`+pt(x-32,95,'Escalera','e-t'):`<g transform="translate(${x} ${k==='ext'?72:k==='pul'?82:k==='hid'?112:91})">${PIC[k](0,0)}</g>`)+(t?pt(x,56,t,'e-s','middle',11):'')).join('')}${co.map(([a,b,t])=>cota(a,b,146,t)).join('')}`+pt(180,24,nm)+pt(180,188,pie||'Medido por el recorrido de evacuación','e-s','middle',11),nm);
+const dMan=(p,nm,min)=>f=>{const A=v=>Math.PI*(1-v/12),X=v=>[180+58*Math.cos(A(v)),128-58*Math.sin(A(v))],[nx,ny]=X(p),arc=(a,b,c)=>{const [x1,y1]=X(a),[x2,y2]=X(b);return `<path d="M${x1} ${y1}A58 58 0 0 1 ${x2} ${y2}" class="${c}"/>`};return PS(`<circle cx="180" cy="128" r="70" class="e-a"/>${arc(0,12,'e-ar')}${f?arc(min,9,'e-arok'):''}<path d="M180 128L${180+(nx-180)*.82} ${128+(ny-128)*.82}" class="e-nd"/><circle cx="180" cy="128" r="6" class="e-k2"/>`+[0,3,6,9,12].map(v=>{const [x,y]=X(v);return pt(180+(x-180)*.68,128+(y-128)*.68+4,v,'e-s','middle',10)}).join('')+pt(180,168,fmt(p)+' bar','e-h','middle',18)+pt(180,24,nm)+pt(180,43,'Manómetro a la entrada, con la manguera abierta','e-s','middle',11),nm+' '+p+' bar')};
+const dSen=on=>()=>PS(`<path d="M0 182H360" class="e-g"/><rect x="110" y="66" width="62" height="100" class="e-c"/>${PIC.ext(141,on?118:104)}<rect x="${on?123:186}" y="${on?72:80}" width="36" height="36" rx="2" class="e-k"/>`+pt(on?141:204,on?95:103,'EXT','e-sgt','middle',12)+pt(180,24,'Extintor dentro de un armario')+pt(300,120,on?'Señal en la puerta':'Señal al lado','e-h','middle',12),'Señal del extintor');
+const dLuz=l=>()=>PS(`<rect x="0" y="40" width="360" height="160" class="e-n2"/><rect x="150" y="70" width="60" height="60" rx="3" class="${l?'e-gl':'e-dk'}"/>`+pt(180,105,'BIE',l?'e-n3':'e-s','middle',16)+pt(180,24,'Sin luz: ha fallado el alumbrado normal')+pt(180,160,l?'La señal se ve':'La señal no se ve','e-wt','middle',13),'Visibilidad de la señal');
+const dFac=(d,nm)=>()=>PS(`<rect x="14" y="40" width="70" height="130" class="e-c"/>${[0,1,2].map(i=>`<rect x="30" y="${52+i*36}" width="16" height="20" class="e-a"/><rect x="54" y="${52+i*36}" width="16" height="20" class="e-a"/>`).join('')}<path d="M0 170H360" class="e-g"/>${PIC.hid(84+d*12,170)}`+cota(84,84+d*12,186,d+' m')+pt(200,24,nm)+pt(49,33,'Edificio','e-s','middle',11),nm);
+const dPza=m=>()=>PS(`<rect x="14" y="44" width="332" height="34" class="e-c"/>`+pt(60,65,'Acera','e-s')+`<path d="M60 80V180M140 80V180M220 80V180M300 80V180" class="e-q"/><rect x="74" y="98" width="52" height="70" rx="10" class="e-a"/><rect x="234" y="98" width="52" height="70" rx="10" class="e-a"/>${PIC.hid(180,m?150:76)}`+pt(180,195,'Plazas de coche','e-s','middle',11)+pt(180,24,'Hidrante en la parcela'),'Situación del hidrante');
+const dPlt=L=>()=>{let o='';for(let i=1;i<=10;i++){const y=184-i*15.5;o+=`<path d="M110 ${y}H250" class="e-l"/>`+pt(98,y+13,i+'ª','e-s','middle',10.5);if(L.includes(i))o+=`<circle cx="180" cy="${y+8}" r="5" class="e-k"/>`}return PS(`<rect x="110" y="29" width="140" height="155" class="e-a"/>${o}<path d="M180 40V184H270" class="e-kl"/><path d="M80 184H300" class="e-g"/>`+pt(305,110,'● salida','e-h','middle',12)+pt(180,18,'Columna seca ascendente, 10 plantas'),'Salidas de la columna seca')};
+const dTom=n=>()=>PS(`<rect x="100" y="50" width="160" height="110" class="e-c"/><circle cx="150" cy="105" r="24" class="e-k"/><circle cx="210" cy="105" r="24" class="e-k"/>`+pt(150,110,n,'e-sgt','middle',16)+pt(210,110,n,'e-sgt','middle',16)+pt(180,150,'mm','e-s')+pt(180,24,'Toma de la columna seca en fachada')+pt(180,184,'Conexión siamesa, con tapa y llaves','e-s','middle',11),'Toma de fachada');
+const dDat=(v,nm,s)=>()=>PS(`<path d="M180 52c22 30 38 48 38 70a38 38 0 0 1-76 0c0-22 16-40 38-70z" class="e-wa"/>`+pt(180,130,v,'e-h','middle',v.length>7?12:17)+pt(180,24,nm)+pt(180,184,s,'e-s','middle',11),nm);
+const dMgr=(m,nm)=>()=>PS(`${`<g transform="translate(50 110)">${PIC.bie(0,0)}</g>`}<path d="M72 110C120 60 150 160 200 110S290 80 318 112" class="e-mg"/>`+cota(72,318,168,m+' m')+pt(180,24,nm),nm);
+const RPT={
+ ext:['Extintores, pulsadores y señales','Alturas, recorridos y dónde va la señal',[
+  ()=>{const h=pick([70,85,100,115,120,130,140,155]);return {t:`Extintor con la parte superior a ${h} cm del suelo.`,bad:h>120||h<80,e:'La parte superior debe quedar entre 80 y 120 cm.',r:RA+', 4.4',d:dAlt('ext',h,'Extintor en la pared',[80,120,'80 a 120 cm'],'parte superior')}},
+  ()=>{const s=pick([22,26,28,30,32,34,38]);return {t:`Dos extintores separados ${s} m en un pasillo.`,bad:s>30,e:`El punto medio queda a ${fmt(s/2)} m del más cercano, y el máximo es 15 m.`,r:RA+', 4.4',d:dPas([[50,'ext'],[180,'pto','persona en el centro'],[310,'ext']],[[50,310,s+' m']],'Extintores en un pasillo')}},
+  ()=>{const s=pick([9,12,14,15,17,19,22]);return {t:`Desde el puesto más alejado hay ${s} m hasta el extintor.`,bad:s>15,e:'El recorrido hasta un extintor no puede superar 15 m.',r:RA+', 4.4',d:dPas([[60,'pto','puesto más alejado'],[300,'ext']],[[60,300,s+' m']],'Recorrido hasta el extintor')}},
+  ()=>{const on=Math.random()<.5;return {t:on?'La señal del extintor va pegada en la puerta de su armario.':'La señal del extintor va en la pared, junto a su armario.',bad:on,e:'Debe ir inmediatamente junto al armario y no sobre su superficie: con la puerta abierta dejaría de verse.',r:RA+', 4.7',d:dSen(on)}},
+  ()=>{const h=pick([70,90,110,120,135,150]);return {t:`Pulsador de alarma con la parte superior a ${h} cm del suelo.`,bad:h>120||h<80,e:'La parte superior debe quedar entre 80 y 120 cm.',r:RA+', 1.4',d:dAlt('pul',h,'Pulsador de alarma',[80,120,'80 a 120 cm'],'parte superior')}},
+  ()=>{const s=pick([16,20,24,25,27,30,34]);return {t:`Desde el puesto más alejado hay ${s} m hasta un pulsador.`,bad:s>25,e:'El recorrido hasta un pulsador no puede superar 25 m. No lo confundas con los 15 m del extintor.',r:RA+', 1.4',d:dPas([[60,'pto','puesto más alejado'],[300,'pul']],[[60,300,s+' m']],'Recorrido hasta el pulsador')}},
+  ()=>{const l=Math.random()<.5;return {t:l?'La señal de la BIE es fotoluminiscente y se ve sin luz.':'La señal de la BIE no es luminiscente ni tiene iluminación propia o exterior.',bad:!l,e:'Las señales deben verse aunque falle el alumbrado normal.',r:RA+', sección 2.ª',d:dLuz(l)}}]],
+ bie:['BIE','Colocación, manguera, presión y reserva de agua',[
+  ()=>{const h=pick([120,140,150,160,170]);return {t:`BIE con la válvula y la boquilla a ${fmt(h/100)} m del suelo.`,bad:h>150,e:'Boquilla, válvula y apertura del armario, a 1,50 m como máximo.',r:RA+', 5.3',d:dAlt('bie',h,'BIE en la pared',[0,150,'hasta 1,50 m'],'válvula y boquilla')}},
+  ()=>{const s=pick([2,3,4,5,6,8,10]);return {t:`La BIE más próxima a la única salida del sector está a ${s} m.`,bad:s>5,e:'Siempre una BIE a 5 m como máximo de cada salida de sector.',r:RA+', 5.3',d:dPas([[90,'bie'],[290,'sal']],[[90,290,s+' m']],'BIE junto a la salida')}},
+  ()=>{const m=pick([20,30]),x=m+pick([2,4,5,6,8]);return {t:`BIE con manguera semirrígida de ${m} m. El punto más alejado de su zona está a ${x} m.`,bad:x>m+5,e:`Radio de acción: ${m} + 5 = ${m+5} m.`,r:RA+', 5.3',d:dPas([[50,'bie','manguera '+m+' m'],[310,'pto','punto más alejado']],[[50,310,x+' m']],'¿Llega la BIE?')}},
+  ()=>{const s=pick([42,46,50,52,56]);return {t:`Entre una BIE y la más cercana hay ${s} m.`,bad:s>50,e:'La separación máxima es de 50 m.',r:RA+', 5.3',d:dPas([[50,'bie'],[310,'bie']],[[50,310,s+' m']],'Separación entre BIE')}},
+  ()=>{const m=pick([15,20,25,30]);return {t:`BIE de 45 mm con manguera plana de ${m} m.`,bad:m>20,e:'La manguera plana, 20 m como máximo. Los 30 m son para la semirrígida.',r:RA+', 5.3',d:dMgr(m,'BIE de 45 mm, manguera plana')}},
+  ()=>{const m=pick([20,25,30,35]);return {t:`BIE de 25 mm con manguera semirrígida de ${m} m.`,bad:m>30,e:'La manguera semirrígida, 30 m como máximo.',r:RA+', 5.3',d:dMgr(m,'BIE de 25 mm, manguera semirrígida')}},
+  ()=>{const p=pick([2.5,3,3.5,4,5,6,10]);return {t:`BIE de 25 mm (K = 42) con ${fmt(p)} bar a la entrada en la más desfavorable.`,bad:p<4||p>9,e:p>9?'La presión máxima a la entrada es de 9 bar.':'Necesita 4 bar como mínimo para dar 85 l/min.',r:RA+', 5.4',d:dMan(p,'BIE de 25 mm',4)}},
+  ()=>{const p=pick([2.5,3,3.5,4,5,10]);return {t:`BIE de 45 mm (K = 85) con ${fmt(p)} bar a la entrada en la más desfavorable.`,bad:p<3.5||p>9,e:p>9?'La presión máxima a la entrada es de 9 bar.':'Necesita 3,5 bar como mínimo para dar 160 l/min.',r:RA+', 5.4',d:dMan(p,'BIE de 45 mm',3.5)}},
+  ()=>{const v=pick([5.1,8,10.2,12]);return {t:`Red con varias BIE de 25 mm y una reserva de agua para BIE de ${fmt(v)} m³.`,bad:v<10.2,e:'Las dos más desfavorables durante una hora: 2 × 85 × 60 = 10.200 l, o sea 10,2 m³.',r:RA+', 5.4',d:dDat(fmt(v)+' m³','Reserva de agua para las BIE','Varias BIE de 25 mm, 85 l/min cada una')}}]],
+ col:['Columna seca e hidrantes','Lo que van a usar los bomberos',[
+  ()=>{const m=Math.random()<.5;return {t:m?'Salida de la columna seca en el pasillo, a 12 m de la escalera.':'Salida de la columna seca dentro del recinto de la escalera.',bad:m,e:'Las bocas van en recintos de escalera o en vestíbulos previos a ellas.',r:RA+', 6.2',d:m?dPas([[70,'esc'],[290,'col']],[[96,290,'12 m']],'Salida de columna seca en planta',' '):dPas([[180,'escg'],[212,'col']],[],'Salida de columna seca en planta','La salida está en el recinto de la escalera')}},
+  ()=>{const h=pick([60,90,90,120,150]);return {t:`Centro de las bocas de la columna seca a ${fmt(h/100)} m del suelo.`,bad:h!==90,e:'El centro de las bocas debe estar a 0,90 m, en la toma de fachada y en las plantas.',r:RA+', 6.2',d:dAlt('col',h,'Columna seca en planta',[88,92,'0,90 m'],'centro de las bocas')}},
+  ()=>{const s=pick([38,48,55,60,68,75]);return {t:`Desde el punto más alejado hay ${s} m hasta la columna seca.`,bad:s>=60,e:'El recorrido debe ser menor de 60 m. Si no, hace falta otra columna.',r:RA+', 6.3',d:dPas([[50,'pto','punto más alejado'],[310,'col']],[[50,310,s+' m']],'Recorrido hasta la columna seca')}},
+  ()=>{const k=rnd(0,2),L=[[2,4,6,8,9,10],[2,4,6,8,10],[1,3,5,7,9]][k];return {t:`Salidas en las plantas ${L.slice(0,-1).join(', ')} y ${L[L.length-1]}.`,bad:k>0,e:'Salidas en las plantas pares hasta la octava y en todas a partir de ella: 2, 4, 6, 8, 9 y 10.',r:RA+', 6.1',d:dPlt(L)}},
+  ()=>{const n=pick([70,70,45]);return {t:`Toma de fachada con racores de ${n} mm.`,bad:n!==70,e:'La toma de fachada lleva racores de 70 mm. Los de 45 mm son los de las salidas en planta.',r:RA+', 6.1',d:dTom(n)}},
+  ()=>{const s=pick([2,3,4,5,8,12,15,17,19]);return {t:`Hidrante de la parcela a ${s} m de la fachada.`,bad:s<5||s>15,e:'Fuera de la vía pública, entre 5 y 15 m del edificio.',r:RA+', 3.3 c)',d:dFac(s,'Hidrante fuera de la vía pública')}},
+  ()=>{const m=Math.random()<.5;return {t:m?'Hidrante colocado en una plaza de aparcamiento.':'Hidrante colocado en la acera, señalizado.',bad:m,e:'Debe estar accesible y fuera de espacios de circulación y estacionamiento de vehículos.',r:RA+', 3.3',d:dPza(m)}},
+  ()=>{const s=pick([60,80,95,100,110,130]);return {t:`Zona urbana: el hidrante más cercano está a ${s} m de recorrido real.`,bad:s>=100,e:'En zona urbana, menos de 100 m. En el resto, menos de 40 m.',r:RA+', 3.3 a)',d:dPas([[60,'pto','edificio'],[300,'hid']],[[60,300,s+' m']],'Hidrante en zona urbana','Recorrido real, medido en horizontal')}},
+  ()=>{const q=pick([250,400,500,600]);return {t:`Cada boca de hidrante da ${q} l/min.`,bad:q<500,e:'El mínimo es de 500 l/min por boca, de forma ininterrumpida.',r:RA+', 3.3',d:dDat(q+' l/min','Caudal por boca de hidrante','Suministro ininterrumpido')}}]]
+};
+function genPCI(k){
+  const src=k==='mix'?[...shuffle(RPT.ext[2].slice()).slice(0,3),...shuffle(RPT.bie[2].slice()).slice(0,4),...shuffle(RPT.col[2].slice()).slice(0,3)]:RPT[k][2];let it;
+  do{it=src.map(f=>({...f(),tp:'RIPCI: colocación'}))}while(it.filter(x=>x.bad).length<2||it.filter(x=>!x.bad).length<2);
+  return {id:'pci-'+k,k,title:k==='mix'?'Instalación completa':RPT[k][0],items:it};
+}
+function pciList(){session=null;document.body.classList.remove('exam');const B=store.pciBest||{};
+  app.innerHTML=`<h2 style="margin-top:4px">Revisor PCI</h2><p class="lead">El instalador te enseña cómo lo ha dejado. Cada punto tiene su dibujo con la medida: di si cumple el RIPCI. Los valores cambian cada vez.</p>
+  <div class="rows">${[['ext','eye','var(--red)'],['bie','drop','var(--si5)'],['col','flag','var(--amber)']].map(([k,i,c])=>row('pc-'+k,i,c,RPT[k][0],B[k]?`Mejor resultado: ${B[k]} de ${RPT[k][2].length}`:RPT[k][1])).join('')}${row('pc-mix','grid','var(--green)','Instalación completa',B.mix?`Mejor resultado: ${B.mix} de 10`:'10 puntos de todo mezclado')}</div>
+  <div class="nav"><button class="btn sec" id="h">Volver</button></div>`;
+  bind({'pc-ext':()=>pciView('ext'),'pc-bie':()=>pciView('bie'),'pc-col':()=>pciView('col'),'pc-mix':()=>pciView('mix'),'h':home});window.scrollTo(0,0);
+}
+function pciView(k){const r=genPCI(k);
+  revFlow(r,{dice:'El instalador ha dejado',back:pciList,dib:(it,j,f)=>it.d(f),
+   save:(ok,N)=>{store.pciBest=store.pciBest||{};store.pciBest[k]=Math.max(store.pciBest[k]||0,ok);if(ok===N)store.pciOk=(store.pciOk||0)+1},
+   more:()=>'<button class="btn" id="again">Otra revisión</button>',on:{'again':()=>pciView(k)}});
 }
 
 const QR=[
@@ -2145,34 +2308,6 @@ const RIGEN=GEN.filter(f=>['extintoresPasillo','biePasillo','bieReserva','bieK',
 function startRipciDesign(){const items=[];for(let k=0;k<10;k++)items.push(genItem(pick(RIGEN)));session={items:shuffle(items),i:0,ok:0,wrong:[],mode:'study',type:'pcid',t0:Date.now(),log:[],step:0,stepOk:[]};render();window.scrollTo(0,0)}
 
 /* ---------- Revisor PCI aleatorio ---------- */
-function genRevPCI(){
-  const T=[
-   ()=>{const h=pick([85,95,110,120,140,155]);return {t:`Extintor sobre soporte con su parte superior a ${h} cm del suelo.`,bad:h>120||h<80,e:'Parte superior entre 80 y 120 cm.',r:RA+', 4.4'}},
-   ()=>{const s=rnd(20,40);return {t:`Extintores en pasillo separados ${s} m entre sí (extremos a menos de 10 m).`,bad:s/2>15,e:`Punto medio a ${fmt(s/2)} m; máximo 15 m.`,r:RA+', 4.4'}},
-   ()=>({t:'Señal del extintor pegada sobre la puerta del armario que lo contiene.',bad:true,e:'Debe ir inmediatamente junto al armario, no sobre su superficie.',r:RA+', 4.7'}),
-   ()=>{const h=pick([100,110,120,140,150]);return {t:`Pulsador de alarma con su parte superior a ${h} cm.`,bad:h>120,e:'Parte superior entre 80 y 120 cm.',r:RA+', 1.4'}},
-   ()=>{const d=rnd(15,35);return {t:`Recorrido máximo desde un origen de evacuación hasta un pulsador: ${d} m.`,bad:d>25,e:'Máximo 25 m.',r:RA+', 1.4'}},
-   ()=>{const h=pick([1.2,1.4,1.5,1.6,1.7]);return {t:`BIE con la válvula y la apertura del armario a ${fmt(h)} m.`,bad:h>1.5,e:'Como máximo a 1,50 m.',r:RA+', 5.3'}},
-   ()=>{const d=rnd(2,10);return {t:`BIE más próxima a la salida del sector a ${d} m por recorrido de evacuación (no hay otra BIE en otra salida).`,bad:d>5,e:'Una BIE a 5 m como máximo de cada salida de sector.',r:RA+', 5.3'}},
-   ()=>{const m=pick([20,30]),f=rnd(m+1,m+10);return {t:`BIE semirrígida con manguera de ${m} m; el punto más alejado de su zona está a ${f} m por recorrido.`,bad:f>m+5,e:`Radio de acción = ${m} + 5 = ${m+5} m.`,r:RA+', 5.3'}},
-   ()=>{const s=rnd(40,60);return {t:`Dos BIE consecutivas separadas ${s} m por recorrido de evacuación.`,bad:s>50,e:'Separación máxima 50 m.',r:RA+', 5.3'}},
-   ()=>({t:'Manguera plana de 45 mm y 25 m de longitud.',bad:true,e:'Manguera plana: máximo 20 m.',r:RA+', 5.3'}),
-   ()=>{const p=pick([3,3.5,4,4.5]);return {t:`BIE de 25 mm con ${fmt(p)} bar a la entrada en la más desfavorable.`,bad:p<4,e:'BIE de 25 mm: mínimo 4 bar (85 l/min con K = 42).',r:RA+', 5.4'}},
-   ()=>({t:'Salida de la columna seca en el pasillo de la oficina, a 12 m de la escalera.',bad:true,e:'Debe estar en el recinto de la escalera o en su vestíbulo previo.',r:RA+', 6.2'}),
-   ()=>{const h=pick([0.6,0.9,0.9,1.2]);return {t:`Centro de las bocas de la columna seca a ${fmt(h)} m.`,bad:h!==0.9,e:'Centro de las bocas a 0,90 m.',r:RA+', 6.2'}},
-   ()=>{const d=rnd(40,75);return {t:`Recorrido máximo hasta la columna seca: ${d} m.`,bad:d>=60,e:'Menor de 60 m.',r:RA+', 6.3'}},
-   ()=>{const d=rnd(2,18);return {t:`Hidrante privado a ${d} m de la fachada, en perpendicular.`,bad:d<5||d>15,e:'Entre 5 y 15 m.',r:RA+', 3.3'}},
-   ()=>({t:'Hidrante situado en una plaza de aparcamiento de la parcela.',bad:true,e:'Fuera de espacios de circulación y estacionamiento de vehículos.',r:RA+', 3.3'}),
-   ()=>({t:'Señales de BIE y extintores fotoluminiscentes, visibles con fallo del alumbrado normal.',bad:false,e:'Correcto: deben ser visibles aunque falle el alumbrado normal.',r:RA+', sección 2.ª'}),
-   ()=>({t:'Toma de fachada de la columna seca con conexión siamesa de 70 mm y rótulo «uso exclusivo servicios de extinción de incendios».',bad:false,e:'Correcto.',r:RA+', 6.1 y 6.5'})
-  ];
-  const items=shuffle(T.slice()).slice(0,8).map(f=>({...f(),tp:'RIPCI: colocación'}));
-  if(!items.some(x=>x.bad))items[0]={t:'Manguera plana de 45 mm y 25 m de longitud.',bad:true,e:'Manguera plana: máximo 20 m.',r:RA+', 5.3',tp:'RIPCI: colocación'};
-  const body=rm(30,30,540,240,'','zn')+rm(30,120,540,50,'Pasillo','cor')+rm(500,30,70,90,'','vi')+tx(535,80,'Esc.','tn')+
-   [[100,140],[300,140],[480,145],[200,60],[400,60],[150,230],[350,230],[520,200]].map((p,k)=>mk(p[0],p[1],k+1)).join('')+
-   `<rect x="60" y="128" width="12" height="18" class="dr"/><rect x="260" y="124" width="22" height="22" class="dr"/>${tx(271,139,'B','sgt')}<circle cx="440" cy="135" r="6" class="dr"/>`;
-  return {id:'pcigen',gen:true,title:'Revisión de instalación PCI',enun:'Planta de un edificio de oficinas. El instalador ha dejado definido lo siguiente. Marca lo que no cumpla el anexo I del RIPCI.',svg:sv(600,300,body),items};
-}
 
 sel.add('RI');
 
@@ -2447,11 +2582,11 @@ function homePracticar(){
   <h2>Sobre plano</h2>
   <div class="rows">
    ${row('p-sec','grid','var(--si1)','Sectoriza tú','12 edificios por niveles y aleatorios')}
-   ${row('p-rev','eye','var(--red)','Revisor de planos','Encuentra lo que no cumple')}
-   ${row('p-pr','flag','var(--amber)','Revisor PCI','Encuentra los errores de una instalación')}
+   ${row('p-rev','eye','var(--red)','Revisor de planos','10 proyectos por niveles y aleatorios')}
+   ${row('p-pr','flag','var(--amber)','Revisor PCI','Extintores, BIE y columna seca, con medidas')}
   </div>`;
   bind({'p-fast':()=>start('mix',{n:10,mode:'study'}),'p-mix':()=>setupView(CFG.type==='chain'?'mix':CFG.type),'p-chain':()=>setupView('chain'),'p-rep':()=>start('fails'),'p-sim':simStart,
-   'p-rev':revList,'p-sec':secList,'p-pd':startRipciDesign,'p-pr':()=>revView(genRevPCI())});
+   'p-rev':revList,'p-sec':secList,'p-pd':startRipciDesign,'p-pr':pciList});
 }
 function homeProgreso(){
   const r=rank(),w=weakTopics().filter(x=>x.ok/x.n<0.8).slice(0,3),nd=(store.dudas||[]).length;
