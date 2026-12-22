@@ -360,6 +360,25 @@ body.exam .wrap{padding-top:0;padding-bottom:calc(100px + env(safe-area-inset-bo
 .gc{color:var(--muted);font-weight:500}
 details.lvl summary{cursor:pointer;list-style:none;padding:4px 0}details.lvl summary::-webkit-details-marker{display:none}
 details.lvl .lvc::after{content:" ›";display:inline-block;margin-left:6px;transition:transform .15s}details.lvl[open] .lvc::after{transform:rotate(90deg)}
+
+.rvg .schw{position:sticky;top:60px;z-index:4;background:var(--surface);padding:6px 0;border-bottom:1px solid var(--line)}.rvg .edi{max-height:200px}.rvi.sel{outline:2px solid #D98200;outline-offset:1px}
+/* ---- Sectoriza tú ---- */
+.edw{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;margin:0 0 14px}
+.edi{display:block;width:100%;max-width:460px;max-height:300px;margin:0 auto;font-family:"Archivo",sans-serif}
+.edi .e-a{fill:var(--surface);stroke:var(--ink);stroke-width:2}.edi .e-c{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.edi .e-e{fill:var(--ok-bg);stroke:var(--ink);stroke-width:1.8}.edi .e-p{fill:none;stroke:var(--green);stroke-width:1.2}
+.edi .e-v{fill:var(--surface);stroke:var(--ink);stroke-width:1.3;stroke-dasharray:3 2}
+.edi .e-l{stroke:var(--line);stroke-width:1.5}.edi .e-g{stroke:var(--ink);stroke-width:2.5}.edi .e-d{fill:none;stroke:var(--muted);stroke-width:1.3}
+.edi .e-b{fill:var(--surface)}.edi .e-t{fill:var(--ink);font-weight:600}.edi .e-s{fill:var(--muted)}.edi .e-h{fill:var(--si5);font-weight:700}
+.edi .e-k{fill:var(--red)}.edi .e-k2{fill:var(--ink)}
+.edi .e-z{fill:#F2A100;fill-opacity:.3;stroke:#D98200;stroke-width:3.5}
+.sqh{font-size:24px;line-height:1.2;margin:4px 0 14px}.sqs{font-size:16px;margin:20px 0 8px}
+.sqo{padding-left:22px;margin:0}.sqo li{margin:7px 0}.sqo small{color:var(--muted)}
+.exq .meta{align-items:center;margin-bottom:4px}.exq .meta .lnk{padding:10px 0 10px 14px}
+.sqr{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sqr>div{display:flex;gap:12px;background:var(--surface);padding:10px 12px}.sqr span{font-weight:700;color:var(--green)}.sqr .ko{background:var(--ko-bg)}.sqr .ko span{color:var(--red)}
+.sqr small{display:block;color:var(--muted);font-size:13.5px}.sqr b{font-size:15.5px}
+.dock .btn:disabled{opacity:1;background:var(--bg);color:var(--muted);border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -898,7 +917,7 @@ function advance(){const s=session,it=s.items[s.i];
   if(it.type==='chain'&&s.step<it.steps.length-1){s.step++;render();return}
   s.step=0;s.stepOk=[];s.i++;if(s.i<s.items.length){render();window.scrollTo(0,0)}else result()}
 document.addEventListener('keydown',e=>{
-  if(!session||!document.querySelector('.card .q'))return;if(e.target.tagName==='TEXTAREA')return;
+  if(!session||!document.querySelector('.exq .q'))return;if(e.target.tagName==='TEXTAREA')return;
   const nx=document.getElementById('next');
   if(e.key==='Enter'&&nx&&!nx.classList.contains('hidden')&&e.target!==nx&&e.target.id!=='numIn'){e.preventDefault();advance();return}
   if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')return;
@@ -1241,6 +1260,7 @@ const ACH=[
  {id:'all',g:'k',ic:'∞',t:'Cuaderno terminado',d:'Completa todos los casos.',p:()=>[casesDone(),CASES.length]},
  {id:'nh5',g:'k',ic:'✎',t:'Sin chuleta',d:'Completa 5 casos sin abrir pistas.',p:()=>[CASES.filter(c=>cst.done[c.id]&&!(cst.hint||{})[c.id]).length,5]},
  {id:'sec1',g:'k',ic:'▦',t:'Sectorizador',d:'Un ejercicio de «Sectoriza tú» sin fallos.',p:()=>[nk(store.secOk)+(store.secGen||0),1]},
+ {id:'secall',g:'k',ic:'▦★',t:'Sectorizador experto',d:'Los 12 edificios de «Sectoriza tú», sin fallos.',p:()=>[SEC.filter(r=>(store.secOk||{})[r.id]).length,SEC.length]},
  {id:'rev1',g:'k',ic:'⚑',t:'Ojo de revisor',d:'Una revisión sin errores ni falsas alarmas.',p:()=>[nk(store.revOk)+(store.revGen||0),1]},
  {id:'pci1',g:'k',ic:'⚑',t:'Ojo de instalador',d:'Una revisión de PCI sin errores ni falsas alarmas.',p:()=>[store.pciOk||0,1]},
  {id:'revall',g:'k',ic:'⚑⚑',t:'Revisor de planos',d:'Las 4 revisiones fijas (R1 a R4), sin errores.',p:()=>[nk(store.revOk),REV.length]},
@@ -1338,12 +1358,13 @@ function revList(){
 }
 function revView(i){
   const r=typeof i==='number'?REV[i]:i;
-  app.innerHTML=`<div class="card"><div class="meta"><span class="tag" style="--c:var(--red)">Modo revisor</span><span>${r.gen?'Aleatoria':'R'+(i+1)}</span></div><h2 style="margin-top:0">${esc(r.title)}</h2>
+  app.innerHTML=`<div class="card ${r.b?'rvg':''}"><div class="meta"><span class="tag" style="--c:var(--red)">Revisor de planos</span><span>${r.gen?'Aleatoria':'R'+(i+1)}</span></div><h2 style="margin-top:0">${esc(r.title)}</h2>
   <div class="schw">${r.svg}</div><p>${esc(r.enun)}</p>
   <div class="rvl">${r.items.map((it,k)=>`<label class="rvi" data-k="${k}"><input type="checkbox"><span class="rvn">${k+1}</span><span class="rvt">${esc(it.t)}<span class="rvf"></span></span></label>`).join('')}</div>
-  <p class="lead" style="margin-top:12px">Marca solo los que no cumplen.</p>
+  <p class="lead" style="margin-top:12px">Marca solo los que no cumplen.${r.b?' Al tocar un punto, el dibujo te señala de qué parte habla.':''}</p>
   <div class="modes"><button class="btn" id="chk">Corregir</button></div><div id="res"></div>
   <div class="nav"><button class="btn sec" id="back">Revisiones</button>${r.gen?'<button class="btn" id="again">Otra aleatoria</button>':''}</div></div>`;
+  if(r.b){const w=app.querySelector('.schw');app.querySelectorAll('.rvi').forEach(l=>l.addEventListener('click',()=>{w.innerHTML=edif(r.b,r.items[+l.dataset.k].z);app.querySelectorAll('.rvi').forEach(x=>x.classList.toggle('sel',x===l))}))}
   document.getElementById('back').onclick=revList;if(r.gen)document.getElementById('again').onclick=()=>revView(r.id==='pcigen'?genRevPCI():genRev());
   document.getElementById('chk').onclick=e=>{e.target.disabled=true;let hit=0,miss=0,fp=0;
    app.querySelectorAll('.rvi').forEach(l=>{const it=r.items[+l.dataset.k],m=l.querySelector('input').checked;l.querySelector('input').disabled=true;
@@ -1356,58 +1377,6 @@ function revView(i){
 }
 
 /* ---------- 2. Sectoriza tú ---------- */
-const SEC=[
-{id:'s1',title:'Edificio de viviendas con garaje',
- enun:'Edificio de viviendas de PB + 6 con altura de evacuación de 20 m. Sótano de garaje de 900 m². En planta baja, cuarto de basuras de 10 m². En el sótano, sala de calderas de 220 kW. Una escalera común que no baja al garaje (el garaje tiene escalera propia al exterior). Decide cada elemento.',
- svg:sv(600,300,`<rect x="130" y="20" width="340" height="270" class="wl"/>`+[50,80,110,140,170,200].map(y=>`<line x1="130" y1="${y}" x2="470" y2="${y}" class="fl"/>`).join('')+`<line x1="20" y1="230" x2="580" y2="230" class="gr"/>`+rm(270,20,50,210,'','vi')+rm(130,230,340,60,'Garaje 900 m²','zn')+rm(380,200,90,30,'','zn')+tx(425,220,'Basuras','tn')+rm(380,240,90,40,'','zn')+tx(425,265,'Calderas','tn')+mk(200,120,1)+mk(200,265,2)+mk(300,245,3)+mk(295,90,4)+mk(345,125,5)+mk(500,215,6)+mk(500,260,7)+mk(400,60,8)+mk(530,120,9)),
- els:[
- {l:'Paredes del sector de viviendas',o:['EI 60','EI 90','EI 120'],a:1,e:'Vivienda sobre rasante con 15 < h ≤ 28 m: EI 90.',r:'SI 1-1, Tabla 1.2'},
- {l:'Paredes y techo del garaje',o:['EI 90','EI 120','EI 180'],a:1,e:'Aparcamiento: EI 120.',r:'SI 1-1, Tabla 1.2'},
- {l:'Comunicación garaje-portal',o:['Puerta EI2 60-C5','Vestíbulo + 2 × EI2 30-C5','Puerta EI2 30-C5'],a:1,e:'Aparcamiento con otro uso: siempre por vestíbulo de independencia, puertas EI2 30-C5.',r:'SI 1-1, Tabla 1.1'},
- {l:'Escalera de viviendas',o:['No protegida','Protegida','Especialmente protegida'],a:1,e:'Vivienda con 14 < h ≤ 28 m: protegida.',r:'SI 3-5, Tabla 5.1'},
- {l:'Puertas de la escalera en plantas',o:['EI2 30-C5','EI2 45-C5','EI2 60-C5'],a:2,e:'Escalera protegida: EI2 60-C5.',r:'Anejo SI A'},
- {l:'Cuarto de basuras 10 m²',o:['No es riesgo especial','Riesgo bajo, EI2 45-C5','Riesgo medio, vestíbulo'],a:1,e:'Almacén de residuos 5 < S ≤ 15 m²: riesgo bajo.',r:'SI 1-2, Tabla 2.1'},
- {l:'Sala de calderas 220 kW',o:['Riesgo bajo, EI2 45-C5','Riesgo medio, vestíbulo + 2 × EI2 30-C5','Riesgo alto, vestíbulo + 2 × EI2 45-C5'],a:1,e:'200 < P ≤ 600 kW: riesgo medio. Aunque esté dentro del garaje, el vestíbulo se exige por su nivel.',r:'SI 1-2, Tablas 2.1 y 2.2'},
- {l:'Separación entre viviendas',o:['EI 30','EI 60','EI 90'],a:1,e:'Entre viviendas, EI 60.',r:'SI 1-1, Tabla 1.1'},
- {l:'Columna seca',o:['Sí','No'],a:1,e:'En vivienda se exige con h > 24 m; aquí 20 m.',r:'SI 4-1, Tabla 1.1'}]},
-{id:'s2',title:'Torre de oficinas',
- enun:'Edificio de oficinas de PB + 8, altura de evacuación 27 m, 1.800 m² construidos por planta (16.200 m² en total). Unas 160 personas por planta. Centro de transformación de aislamiento seco en planta baja. Decide cada elemento.',
- svg:sv(600,300,`<rect x="180" y="20" width="240" height="270" class="wl"/>`+Array.from({length:8},(_,i)=>`<line x1="180" y1="${50+i*30}" x2="420" y2="${50+i*30}" class="fl"/>`).join('')+rm(190,20,36,270,'','vi')+rm(374,20,36,270,'','vi')+rm(300,260,74,30,'','zn')+tx(337,280,'CT','tn')+mk(150,60,1)+mk(150,140,2)+mk(208,10,3)+mk(450,40,4)+mk(450,110,5)+mk(450,180,6)+mk(337,245,7)+mk(150,220,8)+mk(150,270,9)),
- els:[
- {l:'Sectorización',o:['Todo el edificio un sector','Un sector por planta','Dos sectores por planta'],a:1,e:'16.200 m² superan los 2.500 por sector; cada planta de 1.800 m² cabe en un sector.',r:'SI 1-1, Tabla 1.1'},
- {l:'Forjados entre plantas',o:['REI 60','REI 90','REI 120'],a:1,e:'Administrativo con 15 < h ≤ 28 m: REI 90.',r:'SI 1-1, Tabla 1.2'},
- {l:'Escaleras',o:['Protegidas','Especialmente protegidas'],a:0,e:'h = 27 m ≤ 28 m: protegidas. Con una planta más, especialmente protegidas.',r:'SI 3-5, Tabla 5.1'},
- {l:'Ascensor de emergencia',o:['Sí','No'],a:1,e:'Solo en plantas con h > 28 m.',r:'SI 4-1, Tabla 1.1'},
- {l:'Columna seca',o:['Sí','No'],a:0,e:'h > 24 m: sí.',r:'SI 4-1, Tabla 1.1'},
- {l:'Detección automática',o:['No','Solo zonas de riesgo alto','Todo el edificio'],a:2,e:'Administrativo de más de 5.000 m²: en todo el edificio.',r:'SI 4-1, Tabla 1.1'},
- {l:'Centro de transformación seco',o:['No es riesgo especial','Riesgo bajo','Riesgo medio'],a:1,e:'Aislamiento seco: riesgo bajo en todo caso.',r:'SI 1-2, Tabla 2.1'},
- {l:'Plazas de silla de ruedas en zona de refugio por planta',o:['1','2','3'],a:1,e:'1 por cada 100 ocupantes o fracción: 160 → 2 (Administrativo con h > 14 m).',r:'SI 3-9.1'},
- {l:'Plazas de otra movilidad reducida por planta',o:['3','4','5'],a:2,e:'1 por cada 33 ocupantes o fracción: 160 / 33 = 4,8 → 5.',r:'SI 3-9.1'}]}
-];
-function secList(){
-  app.innerHTML=`<h2>Sectoriza tú</h2><p class="lead">Decide cada elemento numerado del esquema, como harías en el proyecto. Al final te corrijo uno a uno.</p>
-  <div class="modes" style="margin-bottom:12px"><button class="btn" id="sgen">Ejercicio aleatorio</button></div>
-  <div class="clist">${SEC.map((r,i)=>`<button class="citem" data-s="${i}"><span class="cn">S${i+1}</span><span class="ct"><b>${esc(r.title)}</b><small>${r.els.length} decisiones</small></span><span class="cd">${(store.secOk||{})[r.id]?'✓ Sin errores':''}</span></button>`).join('')}</div>
-  <div class="nav"><button class="btn sec" id="h">Volver</button></div>`;
-  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>secView(+b.dataset.s));document.getElementById('sgen').onclick=()=>secView(genSec());document.getElementById('h').onclick=home;window.scrollTo(0,0);
-}
-function secView(i){
-  const r=typeof i==='number'?SEC[i]:i;
-  app.innerHTML=`<div class="card"><div class="meta"><span class="tag" style="--c:var(--si1)">Sectoriza tú</span><span>${r.gen?'Aleatorio':'S'+(i+1)}</span></div><h2 style="margin-top:0">${esc(r.title)}</h2>
-  <div class="schw">${r.svg}</div><p>${esc(r.enun)}</p>
-  <div class="sel">${r.els.map((el,k)=>`<div class="sli" data-k="${k}"><span class="rvn">${k+1}</span><label><span>${esc(el.l)}</span><select><option value="">Elige…</option>${el.o.map((o,j)=>`<option value="${j}">${esc(o)}</option>`).join('')}</select></label><div class="rvf"></div></div>`).join('')}</div>
-  <div class="modes" style="margin-top:14px"><button class="btn" id="chk">Corregir</button></div><div id="res"></div>
-  <div class="nav"><button class="btn sec" id="back">Ejercicios</button>${r.gen?'<button class="btn" id="again">Otro aleatorio</button>':''}</div></div>`;
-  document.getElementById('back').onclick=secList;if(r.gen)document.getElementById('again').onclick=()=>secView(genSec());
-  document.getElementById('chk').onclick=async e=>{let ok=0;const btn=e.currentTarget;
-   const all=[...app.querySelectorAll('.sli')];if(all.some(d=>d.querySelector('select').value==='')&&!(await uiConfirm('Hay elementos sin decidir. ¿Corregir igualmente?','Corregir')))return;
-   btn.disabled=true;
-   all.forEach(d=>{const el=r.els[+d.dataset.k],s=d.querySelector('select'),v=s.value===''?-1:+s.value;s.disabled=true;const g=v===el.a;if(g)ok++;
-    topRec(el.tp,g);d.classList.add(g?'ok':'ko');d.querySelector('.rvf').innerHTML=`<b>${g?'Correcto':'Era: '+esc(el.o[el.a])}.</b> ${esc(el.e)} <span class="ref">${esc(el.r)}</span> ${doubtBtn('Sectoriza · '+r.title,el.l)}`});
-   markDay();if(ok===r.els.length){if(r.gen)store.secGen=(store.secGen||0)+1;else{store.secOk=store.secOk||{};store.secOk[r.id]=1}}save();checkAch();
-   document.getElementById('res').innerHTML=`<div class="fb ${ok===r.els.length?'':'ko'}"><h3>${ok}/${r.els.length} decisiones correctas</h3></div>`};
-  window.scrollTo(0,0);
-}
 
 /* ---------- 3. ¿Qué cambia si…? ---------- */
 const UM={uso:'viv',pl:6,hp:3,sp:600,gar:1,gs:1200,gp:1,ck:0};
@@ -1565,12 +1534,13 @@ function doubtsView(){
 /* ---------- Generador de propuestas ---------- */
 const RE_OPT=['No es local de riesgo especial','Riesgo bajo: EI 90, puerta EI2 45-C5','Riesgo medio: vestíbulo y 2 × EI2 30-C5','Riesgo alto: vestíbulo y 2 × EI2 45-C5'];
 function lvlOf(v,lim){let k=0;lim.forEach((l,i)=>{if(v>l)k=i+1});return k}
-function genRev(){const c=genScenario();const nb=rnd(2,4);const bad=new Set(shuffle([...c.F.keys()]).slice(0,nb));
-  return {id:'rgen',gen:true,title:'Propuesta aleatoria · '+c.N,enun:c.enun+' Revisa lo que ha dejado definido el proyecto y marca lo que esté mal.',svg:c.svg,
-   items:c.F.map((f,k)=>{if(f.rev)return {t:f.rev.t,bad:f.rev.bad,e:f.e,r:f.r,tp:f.t};const b=bad.has(k);return {t:f.l+': '+(b?pick(f.wr):f.ok)+'.',bad:b,e:(b?'Lo correcto es: '+f.ok+'. ':'')+f.e,r:f.r,tp:f.t}})}}
-function genSec(){const c=genScenario();
-  return {id:'sgen',gen:true,title:'Ejercicio aleatorio · '+c.N,enun:c.enun+' Decide cada elemento.',svg:c.svg,
-   els:c.F.map(f=>{const o=shuffle([f.ok,...f.wr.slice(0,3)]);return {l:f.l,o,a:o.indexOf(f.ok),e:f.e,r:f.r,tp:f.t}})}}
+function genRev(){const c=genScenario();c.F.sort((x,y)=>x.s-y.s);const nb=rnd(2,4);const bad=new Set(shuffle([...c.F.keys()]).slice(0,nb));
+  return {id:'rgen',gen:true,title:'Propuesta aleatoria · '+c.N,enun:c.enun+' Revisa lo que ha dejado definido el proyecto y marca lo que esté mal.',svg:c.svg,b:c.b,
+   items:c.F.map((f,k)=>{if(f.rev)return {z:f.z,t:f.rev.t,bad:f.rev.bad,e:f.e,r:f.r,tp:f.t};const b=bad.has(k);return {z:f.z,t:f.l+': '+(b?pick(f.wr):f.ok)+'.',bad:b,e:(b?'Lo correcto es: '+f.ok+'. ':'')+f.e,r:f.r,tp:f.t}})}}
+const optSort=o=>{const v=x=>x==='Sí'?-2:x==='No'?-1:ESC3.includes(x)?ESC3.indexOf(x):/^(No es riesgo)/.test(x)?0:/riesgo bajo/i.test(x)?1:/riesgo medio/i.test(x)?2:/riesgo alto/i.test(x)?3:parseFloat((x.match(/\d+(?:[.,]\d+)?/)||['999'])[0].replace('.','').replace(',','.'));return o.slice().sort((a,b)=>v(a)-v(b))};
+function genSec(u){const c=genScenario(u);const pk=[2,2,2,3,2].flatMap((n,s)=>{const L=c.all.filter(f=>f.s===s);const keep=new Set(shuffle(L).slice(0,n));return L.filter(f=>keep.has(f))});
+  return {id:'sgen',gen:true,title:c.N.charAt(0).toUpperCase()+c.N.slice(1)+' · planta baja + '+c.pl,enun:c.enun,b:c.bld(pk),
+   els:pk.map(f=>{const o=optSort([f.ok,...f.wr.slice(0,3)]);return {s:f.s,z:f.z,l:f.l,o,a:o.indexOf(f.ok),e:f.e,r:f.r,tp:f.t}})}}
 
 /* ---------- Cuenta propia: usuario + contraseña (Apps Script) ---------- */
 let cloud={st:'local',user:'',token:'',correo:'',busy:false,again:false,ready:false};
@@ -1603,7 +1573,7 @@ function mergeRemote(r){cloud.user=r.usuario;cloud.correo=r.correo||'';if(r.toke
   lsSet('dbsi-last-user',cloud.user);lsSet('dbsi-user',cloud.user);
   cloud.ready=true;setSync('ok');
   if(!other&&(store.updated||0)>ru)cloudPush();
-  if(!session||!document.querySelector('.card .q'))home()}
+  if(!document.body.classList.contains('exam'))home()}
 async function startSession(r){cloud.token=r.token;cloud.user=r.usuario;lsSet('dbsi-token',r.token);lsSet('dbsi-guest','');
   setSync('load');
   const p=await gsCall('getProgress',r.token);
@@ -1788,12 +1758,13 @@ const GU={
  doc:{N:'instituto de secundaria',name:'Docente',dens:1.5,fr:0.5,big:false},
  com:{N:'edificio comercial',name:'Comercial',dens:3,fr:0.6,big:true},
  hos:{N:'residencia geriátrica',name:'Hospitalario',dens:15,fr:0.85,big:true}};
-function genScenario(){
-  const uso=pick(['viv','viv','adm','rp','doc','com','hos']),U=GU[uso];
+const loc_=u=>['viv','adm','rp'].includes(u);
+function genScenario(gu){
+  const uso=gu||pick(['viv','viv','adm','rp','doc','com','hos']),U=GU[uso];
   const pl=uso==='hos'?rnd(2,6):uso==='com'?rnd(1,6):rnd(3,10),hp=pick([3,3.1,3.2,3.3,3.5]),h=+(pl*hp).toFixed(1),sp=rnd(10,28)*50;
-  const tot=sp*(pl+1),occ=Math.ceil(sp*U.fr/U.dens);
+  const occ=Math.ceil(sp*U.fr/U.dens);
   const gar=Math.random()<0.8,gs=rnd(12,44)*50,plazas=Math.round(gs/26),baja=gar&&Math.random()<0.6;
-  const gdens=(uso==='viv'||uso==='rp'||uso==='hos')?40:15,gocc=Math.ceil(gs/gdens);
+  const forma=pick(['','at','L',...(loc_(uso)?['pod','pod']:[])]),esp=Math.random()<0.5?1:0,np=gar?pick([1,1,2,2,3,4]):0,loc=loc_(uso)&&(forma==='pod'||Math.random()<0.4)?Math.min(rnd(2,16)*50,sp-200):0,tot=sp*(pl+1)-loc,gdens=(uso==='viv'||uso==='rp'||uso==='hos')?40:15,gocc=Math.ceil(gs/gdens);
   const c={uso,pl,hp,h,sp,tot,occ,gar,gs,plazas,baja,N:U.N,id:'gen'};
   const F=[];const add=x=>x&&F.push(x);
   const ei=h<=15?(U.big?90:60):h<=28?(U.big?120:90):(U.big?180:120);
@@ -1816,14 +1787,19 @@ function genScenario(){
   add({t:'Recorridos y salidas',l:'Número de escaleras por planta',ok:two?'Al menos dos':'Una, si ningún recorrido supera 25 m',wr:[two?'Una basta':'Dos obligatoriamente'],e:te,r:'SI 3-3, Tabla 3.1'});
   if(two){const L=uso==='hos'?35:uso==='rp'?35:50;add({t:'Recorridos y salidas',l:'Recorrido máximo con varias salidas',ok:`${L} m`,wr:['25 m','35 m','50 m'].filter(x=>x!==L+' m'),e:L===35?'35 m donde hay ocupantes que duermen o en plantas de hospitalización.':'50 m en general con varias salidas (35 m solo en infantil y primaria).',r:'SI 3-3, Tabla 3.1'})}
   if(uso==='hos')add({t:'Anchuras y puertas',l:'Anchura de pasillos y puertas de habitación',ok:'Pasillos ≥ 2,20 m; puertas ≥ 1,05 m',wr:['Pasillos ≥ 1,20 m; puertas ≥ 0,80 m','Pasillos ≥ 1,50 m; puertas ≥ 0,90 m'],e:'Hospitalario: pasillos de 2,20 m (2,10 m en puertas) y puertas de 1,05 m, incluso las de habitación.',r:'SI 3-4, Tabla 4.1'});
+  if(loc){const el=h<=15?90:h<=28?120:180;
+    add({t:'Sectores',l:`Local comercial de ${fmt(loc)} m² en planta baja`,ok:'Sector propio',wr:['Dentro del sector del edificio','Depende de su ocupación'],e:'Es otro establecimiento: sector diferenciado con cualquier superficie. La excepción de 500 m² en edificios de viviendas no incluye el uso Comercial.',r:'SI 1-1, Tabla 1.1'});
+    add({t:'Sectores',l:'Local comercial: paredes y techo',ok:`EI ${el} / REI ${el}`,wr:[60,90,120,180].filter(v=>v!==el).slice(-3).map(v=>`EI ${v} / REI ${v}`),e:`Comercial en un edificio con h = ${fmt(h)} m: EI ${el}. Cuenta la altura del edificio, no la del local.`,r:'SI 1-1, Tabla 1.2'});
+    add({t:'Dotación PCI',l:'Local comercial: BIE',ok:loc>500?'Sí':'No',wr:[loc>500?'No':'Sí'],e:`Comercial: si > 500 m²; aquí ${fmt(loc)} m².`,r:'SI 4-1, Tabla 1.1'})}
   if(gar){
     add({t:'Sectores',l:`Garaje de ${fmt(gs)} m²: paredes y techo`,ok:'EI 120 / REI 120',wr:['EI 90 / REI 90','EI 60 / REI 60'],e:'Aparcamiento: EI 120.',r:'SI 1-1, Tabla 1.2'});
     add({t:'Puertas y vestíbulos',l:'Comunicación del garaje con el resto del edificio',ok:'Vestíbulo de independencia con 2 × EI2 30-C5',wr:['Puerta EI2 60-C5 directa','Puerta EI2 30-C5 directa'],e:'Aparcamiento con otro uso: siempre por vestíbulo.',r:'SI 1-1, Tabla 1.1'});
-    if(baja)add({t:'Escaleras',l:`Tramo de escalera común que baja al garaje (${fmt(hp)} m)`,ok:'Especialmente protegida, con vestíbulo en el sótano',wr:['Protegida, sin vestíbulo','No protegida'],e:'En aparcamiento las escaleras son especialmente protegidas; el comentario lo aplica a la escalera común que salva más de 2,80 m.',r:'SI 3-5, Tabla 5.1 y comentario'});
-    if(gocc<=100){const L=rnd(26,44);add({t:'Recorridos y salidas',l:'Garaje con una única salida: recorrido máximo medido',ok:`${L} m ${L<=35?'(cumple)':'(no cumple)'}`,wr:[`${L} m ${L<=35?'(no cumple)':'(cumple)'}`],e:`Ocupación ${gocc} personas (${gdens} m²/pers, ≤ 100) → una salida si el recorrido ≤ 35 m.`,r:'SI 3-3, Tabla 3.1',rev:{t:`Garaje con una única salida; recorrido máximo medido ${L} m.`,bad:L>35}})}
-    else add({t:'Recorridos y salidas',l:'Salidas de planta del garaje',ok:'Al menos dos',wr:['Una, con recorrido ≤ 35 m'],e:`Garaje vinculado a ${U.N} (${gdens} m²/pers): ${gocc} personas, más de 100.`,r:'SI 3-2, Tabla 2.1; SI 3-3, Tabla 3.1'});
+    if(baja)add({t:'Escaleras',l:`Tramo de escalera común que baja al garaje (${fmt(hp*np)} m)`,ok:'Especialmente protegida, con vestíbulo en el sótano',wr:['Protegida, sin vestíbulo','No protegida'],e:'En aparcamiento las escaleras son especialmente protegidas; el comentario lo aplica a la escalera común que salva más de 2,80 m.',r:'SI 3-5, Tabla 5.1 y comentario'});
+    if(gocc<=100&&hp*np<=10){const L=rnd(26,44);add({t:'Recorridos y salidas',l:'Garaje con una única salida: recorrido máximo medido',ok:`${L} m ${L<=35?'(cumple)':'(no cumple)'}`,wr:[`${L} m ${L<=35?'(no cumple)':'(cumple)'}`],e:`Ocupación ${gocc} personas (${gdens} m²/pers, ≤ 100) → una salida si el recorrido ≤ 35 m.`,r:'SI 3-3, Tabla 3.1',rev:{t:`Garaje con una única salida; recorrido máximo medido ${L} m.`,bad:L>35}})}
+    else add({t:'Recorridos y salidas',l:'Salidas de planta del garaje',ok:'Al menos dos',wr:['Una, con recorrido ≤ 35 m'],e:gocc>100?`${fmt(gs)} m² por planta a ${gdens} m²/pers: ${gocc} personas, más de 100.`:`La planta más baja salva ${fmt(hp*np)} m en sentido ascendente: con una sola salida el máximo es 10 m.`,r:'SI 3-2, Tabla 2.1; SI 3-3, Tabla 3.1'});
     add({t:'Discapacidad',l:'Zona de refugio o salida accesible a otro sector en el garaje',ok:gs>1500?'Sí':'No',wr:[gs>1500?'No':'Sí'],e:`SI 3-9 aplica a plantas de aparcamiento de más de 1.500 m²; aquí ${fmt(gs)} m².`,r:'SI 3-9.1'});
-    add({t:'Control de humo',l:`Extracción de humos del garaje (${plazas} plazas)`,ok:`150 l/plaza·s = ${fmt(plazas*150)} l/s`,wr:[`120 l/plaza·s = ${fmt(plazas*120)} l/s`,`100 l/plaza·s = ${fmt(plazas*100)} l/s`],e:'Con ventilación del HS 3: 150 l/plaza·s de extracción y aportación máxima de 120.',r:'SI 3-8.2'});
+    add({t:'Control de humo',l:`Extracción de humos del garaje (${plazas*np} plazas en total)`,ok:`150 l/plaza·s = ${fmt(plazas*np*150)} l/s`,wr:[`120 l/plaza·s = ${fmt(plazas*np*120)} l/s`,`100 l/plaza·s = ${fmt(plazas*np*100)} l/s`],e:'Con ventilación del HS 3: 150 l/plaza·s de extracción y aportación máxima de 120.',r:'SI 3-8.2'});
+    if(np>1)add({t:'Dotación PCI',l:`Columna seca en el garaje (${np} plantas bajo rasante)`,ok:np>3?'Sí':'No',wr:[np>3?'No':'Sí'],e:`Aparcamiento: con más de tres plantas bajo rasante o más de cuatro sobre rasante; aquí ${np} bajo rasante.`,r:'SI 4-1, Tabla 1.1'});
     const P=randAvoid(80,700,10,[200,600]),k=lvlOf(P,[70,200,600]);
     add({t:'Riesgo especial',l:`Sala de calderas de ${P} kW`,ok:RE_OPT[k],wr:RE_OPT.filter((x,j)=>j!==k&&j>0),e:`70–200 kW bajo; 200–600 kW medio; más de 600 kW alto.`,r:'SI 1-2, Tablas 2.1 y 2.2'});
     if(uso==='viv'){const S=randAvoid(30,300,5,[50,100]),k2=lvlOf(S,[50,100,500]);add({t:'Riesgo especial',l:`Trasteros (suma ${S} m²)`,ok:RE_OPT[k2],wr:RE_OPT.filter((x,j)=>j!==k2).slice(0,2),e:'Trasteros de vivienda: 50–100 m² bajo, 100–500 m² medio.',r:'SI 1-2, Tabla 2.1'})}
@@ -1842,10 +1818,14 @@ function genScenario(){
   const s39=(uso==='viv'&&h>28)||((uso==='rp'||uso==='adm'||uso==='doc')&&h>14)||(uso==='com'&&h>10);
   if(uso!=='hos')add({t:'Discapacidad',l:'Zona de refugio o salida accesible a otro sector en plantas altas',ok:s39?'Sí':'No',wr:[s39?'No':'Sí'],e:`SI 3-9: vivienda si h > 28 m; Residencial Público, Administrativo o Docente si h > 14 m; Comercial o Pública Concurrencia si h > 10 m. Aquí ${U.name} con h = ${fmt(h)} m.`,r:'SI 3-9.1'});
   if(h>9){const sep=h<=15?23:h<=20?18:10;add({t:'Bomberos',l:'Separación máxima del vehículo de bomberos a la fachada',ok:`${sep} m`,wr:['23 m','18 m','10 m'].filter(x=>x!==sep+' m'),e:`Hasta 15 m de h: 23 m; hasta 20 m: 18 m; más de 20 m: 10 m. Aquí h = ${fmt(h)} m.`,r:'SI 5-1.2'})}
-  c.F=shuffle(F).slice(0,9);
-  c.enun=`${U.N.charAt(0).toUpperCase()+U.N.slice(1)} (uso ${U.name}) de planta baja + ${pl}, con ${fmt(hp)} m entre plantas (altura de evacuación ${fmt(h)} m) y ${fmt(sp)} m² construidos por planta.${gar?` Sótano de garaje de ${fmt(gs)} m² con ${plazas} plazas y ventilación mecánica${baja?'; la escalera común baja hasta él':'; el garaje tiene escaleras propias'}.`:' Sin sótano.'}`;
-  const H=230/(pl+2);let fl='';for(let i=0;i<=pl;i++)fl+=`<line x1="170" y1="${250-H*(i+1)}" x2="430" y2="${250-H*(i+1)}" class="fl"/>`;
-  c.svg=sv(600,300,`<rect x="170" y="${250-H*(pl+2)}" width="260" height="${H*(pl+2)}" class="wl"/>${fl}<line x1="20" y1="250" x2="580" y2="250" class="gr"/>${gar?rm(170,250,260,40,'','zn')+tx(375,275,'Garaje '+fmt(gs)+' m²','t'):''}${rm(270,250-H*(pl+2),40,H*(pl+2)+(baja?40:0),'','vi')}${tx(450,140,'h = '+fmt(h)+' m','tl','start')}${tx(220,250-H*(pl+1)-H/2+5,U.N.split(' ')[0],'tn')}`);
+  F.forEach(f=>{f.z=/calderas/i.test(f.l)?'cal':/^Trasteros/.test(f.l)?'tra':/basuras/.test(f.l)?'bas':/^Cocina/.test(f.l)?'coc':/^Comunicación del garaje/.test(f.l)?'vi':/^Local/.test(f.l)?'loc':/^Tramo/.test(f.l)?'escs':/garaje/i.test(f.l)&&!/sin contar/.test(f.l)?'gar':/escalera/i.test(f.l)?'esc':/vehículo/.test(f.l)?'fach':/^(Sectorización con|Columna|Ascensor|Detección|BIE|Extinción)/.test(f.l)?'edif':'up';
+    f.s=f.t==='Riesgo especial'?1:/^(Sectorización|Local comercial de)/.test(f.l)?0:/^(Paredes y forjados|Garaje de|Local comercial: paredes)/.test(f.l)||f.t==='Puertas y vestíbulos'?2:['Control de humo','Dotación PCI','Bomberos'].includes(f.t)?4:3});
+  c.all=F;c.F=shuffle(F).slice(0,9);
+  c.enun=`${U.N.charAt(0).toUpperCase()+U.N.slice(1)} (uso ${U.name}) de planta baja + ${pl}, con ${fmt(hp)} m entre plantas (altura de evacuación ${fmt(h)} m) y ${fmt(sp)} m² construidos por planta.${loc?` En planta baja hay un local comercial de ${fmt(loc)} m², de otro titular y con salida propia a la calle.`:''}${gar?` ${np>1?`Garaje en ${np} plantas de sótano, de ${fmt(gs)} m² y ${plazas} plazas cada una,`:`Sótano de garaje de ${fmt(gs)} m² con ${plazas} plazas`} ${np>1?'con':'y'} ventilación mecánica${baja?'; la escalera común baja hasta él':'; el garaje tiene escaleras propias'}.`:' Sin sótano.'}`;
+  c.bld=L=>{const g=(k,t)=>{const f=L.find(x=>x.z===k);return f?[{t,k,s:(f.l.match(/[\d.,]+ (?:kW|m²)/)||[''])[0]}]:[]};const pb=shuffle([{t:'Planta baja',w:1.3},...g('bas','Basuras'),...g('coc','Cocina'),...(loc?[{t:'Local',s:fmt(loc)+' m²',k:'loc',w:1.3}]:[])]);
+    return {n:pl,h,up:{viv:'Viviendas',adm:'Oficinas',rp:'Habitaciones',doc:'Aulas',com:'Ventas',hos:'Habitaciones'}[uso],pb,f:forma,m:esp,e2:two?1:0,
+      sot:gar?[[{t:'Garaje',s:fmt(gs)+' m²',k:'gar',w:1.4},...g('cal','Calderas'),...g('tra','Trasteros')],...Array.from({length:np-1},(_,i)=>[{t:'Garaje −'+(i+2),k:'gar'}])]:[],vi:gar?1:0,baja:baja?1:0}};
+  c.b={...c.bld(c.F),e2:0};c.svg=edif(c.b);
   return c;
 }
 
@@ -1853,6 +1833,222 @@ function genScenario(){
 BLOCKS.RI={name:'Colocación y diseño PCI',c:'var(--amber)'};
 TOPICS.push('RIPCI: colocación','RIPCI: diseño');
 const RA='RIPCI, anexo I';
+/* =========== SECTORIZA TÚ =========== */
+/* Dibujo del edificio en alzado. z = zona sobre la que se decide, que sale resaltada. */
+/* b.f = forma: '' torre recta, 'pod' zócalo más ancho, 'at' ático retranqueado, 'L' dos alturas. b.m = espejo. b.e2 = segunda escalera. */
+function edif(b,z){
+  const X=12,W=262,E=28,n=b.n,sot=b.sot||[],fh=Math.min(24,130/Math.max(n,1)),PB=46,S0=46,SN_=sot.length>2?28:40,y0=12+n*fh,g=y0+PB,top=y0-n*fh,bot=g+(sot.length?S0+(sot.length-1)*SN_:0),H=bot+14,Z={};
+  const f=n<2?'':b.f||'',cut=f==='pod'?0:f==='at'?n-(n>6?2:1):f==='L'?Math.ceil(n/2):n,W2=f==='pod'?W*.7:f==='at'?W*.8:f==='L'?W*.56:W,ww=i=>i<cut?W:W2,wt=ww(n-1);
+  const mx=(x,w=0)=>b.m?2*X+W-x-w:x;
+  const t=(x,y,s,c,a='middle',fs=12.5)=>`<text x="${a==='middle'?mx(x):x}" y="${y}" text-anchor="${a}" font-size="${fs}" class="${c}">${esc(s)}</text>`;
+  const box=(x,y,w,h,c)=>`<rect x="${mx(x,w)}" y="${y}" width="${w}" height="${h}" class="${c}"/>`;
+  const poly=p=>'M'+p.map(([x,y])=>mx(x)+' '+y).join('L')+'Z';
+  const yc=y0-cut*fh;
+  const prof=yb=>[[X,top],[X+wt,top],[X+wt,yc],[X+W,yc],[X+W,yb],[X,yb]];
+  let o=`<path d="${poly(prof(g))}" class="e-a"/>`;
+  Z.up=poly([[X+E,top],[X+wt,top],[X+wt,yc],...(cut?[[X+W,yc],[X+W,y0]]:[[X+wt,y0]]),[X+E,y0]]);Z.edif=poly(prof(bot));
+  for(let i=1;i<=n;i++){const y=y0-(i-1)*fh,w=i===1?W:Math.max(ww(i-1),ww(i-2));o+=`<path d="M${mx(X)} ${y}H${mx(X+w)}" class="e-l"/>`}
+  const R=(x,y,w,h)=>poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]);
+  const row=(cells,y,h,x0,x1)=>{const tw=cells.reduce((a,c)=>a+(c.w||1),0);let x=x0;cells.forEach(c=>{const w=(x1-x0)*(c.w||1)/tw,fs=cells.length>3?10.5:12.5,two=c.s&&h>34;o+=box(x,y,w,h,'e-c');o+=t(x+w/2,y+h/2+(two?-3:4),c.t,'e-t','middle',fs);if(two)o+=t(x+w/2,y+h/2+12,c.s,'e-s','middle',11);if(c.k)Z[c.k]=(Z[c.k]||'')+R(x,y,w,h);x+=w})};
+  row(b.pb||[{t:'Planta baja'}],y0,PB,X+E,X+W);
+  sot.forEach((r,i)=>{const h=i?SN_:S0,y=i?g+S0+(i-1)*SN_:g,vx=b.vi?34:0;o+=box(X,y,W,h,'e-a');const q0=X+(b.baja?E:0);row(r,y,h,q0+vx,X+W);if(b.vi){o+=box(q0,y+3,vx,h-6,'e-v')+t(q0+vx/2,y+h/2+4,'Paso','e-s','middle',10.5);Z.vi=(Z.vi||'')+R(q0,y+3,vx,h-6)}});
+  const st=(x,yt,yb)=>{o+=box(x,yt,E,yb-yt,'e-e');for(let y=yt+7;y<yb-5;y+=9)o+=`<path d="M${mx(x+6)} ${y}h${b.m?-8:8}v4h${b.m?-8:8}" class="e-p"/>`;return R(x,yt,E,yb-yt)};
+  const eb=b.baja?bot:g;st(X,top,eb);Z.esc=R(X,top,E,g-top);Z.escs=b.baja?R(X,g,E,bot-g):Z.esc;
+  if(b.e2)Z.esc+=st(X+wt-E,top,y0);
+  const ut=b.up||'',lib=wt-E-(b.e2?E:0)-6,fu=ut.length*7.4+14>lib?10.5:12.5,uw=Math.min(lib,ut.length*(fu>11?7.4:6.2)+10),cx=X+E+(wt-E-(b.e2?E:0))/2,um=y0-n*fh/2;o+=box(cx-uw/2,um-11,uw,21,'e-b')+t(cx,um+4,ut,'e-t','middle',fu);
+  o+=`<line x1="0" x2="360" y1="${g}" y2="${g}" class="e-g"/>`;
+  const dx=X+W+12;o+=`<path d="M${dx-4} ${top+fh}h8M${dx} ${top+fh}V${g}M${dx-4} ${g}h8" class="e-d"/>`+t(dx+7,(top+fh+g)/2+4-(b.h>9?14:0),'h '+fmt(b.h)+' m','e-h','start',12.5);
+  if(b.h>9){o+=`<path d="M306 ${g-6}v-15h26v5h10l6 7v3z" class="e-k"/><circle cx="315" cy="${g-5}" r="4" class="e-k2"/><circle cx="339" cy="${g-5}" r="4" class="e-k2"/>`}Z.fach=`M299 ${g-27}h56v27h-56Z`;
+  if(z&&Z[z])o+=`<path d="${Z[z]}" class="e-z"/>`;
+  return `<svg viewBox="0 0 360 ${H}" class="edi" role="img" aria-label="${esc(ut)}, planta baja más ${n}, altura de evacuación ${fmt(b.h)} metros${sot.length?', con '+sot.length+' planta'+(sot.length>1?'s':'')+' de sótano':''}">${o}</svg>`;
+}
+const SST=['Sectores','Locales de riesgo','Paredes, puertas y vestíbulos','Evacuación','Instalaciones y bomberos'];
+const RB='Riesgo bajo',RM='Riesgo medio',RA_='Riesgo alto',NR='No es riesgo especial',V2='Vestíbulo con dos puertas EI2 30-C5',T11='SI 1-1, Tabla 1.1',T12='SI 1-1, Tabla 1.2',T21='SI 1-2, Tabla 2.1',T22='SI 1-2, Tabla 2.2',T31='SI 3-3, Tabla 3.1',T51='SI 3-5, Tabla 5.1',T41='SI 4-1, Tabla 1.1',O2='SI 3-2, Tabla 2.1',ESC3=['No protegida','Protegida','Especialmente protegida'],SN=['Sí','No'];
+const D=(s,z,l,o,a,e,r,tp)=>({s,z,l,o,a,e,r,tp});
+const SLV={1:['Nivel 1 · Una zona','Pocas decisiones, para coger el método.'],2:['Nivel 2 · Un edificio','De los sectores a las instalaciones.'],3:['Nivel 3 · Varios usos','Usos mezclados, garaje y casos al límite.']};
+const SEC=[
+{id:'s3',lvl:1,title:'Garaje bajo viviendas',enun:'Edificio de viviendas de planta baja + 4. En el sótano hay un garaje de 600 m² con 24 plazas y ventilación mecánica. La escalera común baja hasta él, 3 m por debajo de la calle.',
+ b:{n:4,h:12,up:'Viviendas',pb:[{t:'Portal'}],sot:[[{t:'Garaje',s:'600 m²',k:'gar'}]],vi:1,baja:1},els:[
+ D(0,'gar','¿Cómo se trata el garaje?',['Dentro del sector de viviendas','Sector propio','Local de riesgo especial bajo'],1,'Un aparcamiento de más de 100 m² en un edificio con otros usos es sector diferenciado. Hasta 100 m² sería local de riesgo especial bajo.',T11,'Sectores'),
+ D(2,'gar','Paredes y techo del garaje',['EI 90','EI 120','EI 180'],1,'Aparcamiento: EI 120. El techo, REI 120, porque además sostiene la planta de arriba.',T12,'Sectores'),
+ D(2,'vi','Paso del garaje a la escalera',['Puerta EI2 60-C5',V2,'Puerta EI2 30-C5'],1,'Aparcamiento con otro uso: siempre por vestíbulo de independencia. Las puertas, la cuarta parte de 120: EI2 30-C5.',T11+' y 1.2','Puertas y vestíbulos'),
+ D(3,'escs','Tramo de escalera que sube del garaje',ESC3,2,'En aparcamiento no se admiten escaleras no protegidas ni protegidas. Según el comentario del Ministerio, la escalera común garaje-portal debe ser especialmente protegida si salva más de 2,80 m.',T51+' y comentario','Escaleras'),
+ D(4,'gar','Caudal de extracción de humos',['2.880 l/s','3.600 l/s','No hace falta'],1,'150 l/s por plaza: 24 × 150 = 3.600 l/s. Los 120 l/s por plaza son la aportación máxima.','SI 3-8.2','Control de humo'),
+ D(4,'gar','¿Lleva BIE el garaje?',SN,0,'Aparcamiento de más de 500 m²: sí. Aquí hay 600 m².',T41,'Dotación PCI')]},
+{id:'s4',lvl:1,title:'Tienda en los bajos de viviendas',enun:'Edificio de viviendas de planta baja + 4. En planta baja hay una tienda de 200 m² construidos, con 160 m² útiles de venta y una puerta directa a la calle.',
+ b:{m:1,n:4,h:12,up:'Viviendas',pb:[{t:'Portal'},{t:'Tienda',s:'200 m²',k:'loc',w:2.4}]},els:[
+ D(0,'loc','¿La tienda tiene que ser un sector aparte?',['No, tiene menos de 500 m²','Sí, tenga la superficie que tenga'],1,'Todo establecimiento es sector diferenciado. La excepción de 500 m² en edificios de viviendas solo vale para Docente, Administrativo y Residencial Público, no para Comercial.',T11,'Sectores'),
+ D(2,'loc','Paredes y techo de la tienda',['EI 60','EI 90','EI 120'],1,'Comercial en edificio con h ≤ 15 m: EI 90. El techo, REI 90. Manda el uso de la tienda, no el de las viviendas.',T12,'Sectores'),
+ D(3,'loc','¿Puede tener la salida habitual por el portal?',['Sí, si el portal es ancho','No, debe ser independiente del portal'],1,'Los establecimientos de uso Comercial de cualquier superficie, integrados en un edificio de otro uso, necesitan salidas habituales independientes de las zonas comunes.','SI 3-1.1 a)','Recorridos y salidas'),
+ D(3,'loc','Ocupación de la zona de venta',['32 personas','80 personas','160 personas'],1,'Venta en planta baja, 2 m² por persona: 160 / 2 = 80.',O2,'Ocupación'),
+ D(3,'loc','¿Basta con una salida?',['Sí, si el recorrido no pasa de 25 m','No, hacen falta dos'],0,'80 personas no superan las 100, así que vale una salida si ningún recorrido pasa de 25 m.',T31,'Recorridos y salidas'),
+ D(3,'loc','¿La puerta tiene que abrir hacia la calle?',SN,0,'El recinto tiene más de 50 ocupantes: abre en el sentido de la evacuación.','SI 3-6.3 b)','Anchuras y puertas'),
+ D(4,'loc','¿Lleva BIE la tienda?',SN,1,'Comercial: a partir de más de 500 m² construidos. Aquí hay 200 m².',T41,'Dotación PCI')]},
+{id:'s5',lvl:1,title:'Cuartos técnicos en planta baja',enun:'Edificio de viviendas de planta baja + 5. En planta baja están el cuarto de basuras (20 m²), los trasteros (80 m² en total), la sala de calderas (150 kW útiles) y el cuarto de contadores eléctricos.',
+ b:{f:'at',n:5,h:15,up:'Viviendas',pb:[{t:'Basuras',s:'20 m²',k:'bas'},{t:'Trasteros',s:'80 m²',k:'tra'},{t:'Calderas',s:'150 kW',k:'cal'},{t:'Contad.',s:'eléctr.',k:'con'}]},els:[
+ D(1,'bas','Cuarto de basuras de 20 m²',[NR,RB,RM],2,'Almacén de residuos: de 5 a 15 m² bajo, de 15 a 30 m² medio.',T21,'Riesgo especial'),
+ D(1,'tra','Trasteros, 80 m² en total',[NR,RB,RM],1,'Trasteros de viviendas: de 50 a 100 m² bajo, de 100 a 500 m² medio.',T21,'Riesgo especial'),
+ D(1,'cal','Sala de calderas de 150 kW',[RB,RM,RA_],0,'De 70 a 200 kW bajo, de 200 a 600 kW medio.',T21,'Riesgo especial'),
+ D(1,'con','Cuarto de contadores eléctricos',[NR,RB,'Depende de su superficie'],1,'Riesgo bajo en todo caso, tenga el tamaño que tenga.',T21,'Riesgo especial'),
+ D(2,'bas','Acceso al cuarto de basuras',['Puerta EI2 45-C5',V2,'Puerta EI2 60-C5'],1,'Riesgo medio: vestíbulo de independencia y dos puertas EI2 30-C5.',T22,'Puertas y vestíbulos'),
+ D(2,'cal','Acceso a la sala de calderas',['Puerta EI2 45-C5',V2,'Puerta EI2 30-C5'],0,'Riesgo bajo: una puerta EI2 45-C5, sin vestíbulo. El reglamento de instalaciones térmicas puede añadir condiciones.',T22,'Puertas y vestíbulos'),
+ D(2,'tra','Paredes de los trasteros',['EI 60','EI 90','EI 120'],1,'Riesgo bajo: EI 90.',T22,'Riesgo especial')]},
+{id:'s6',lvl:1,title:'Edificio pequeño de oficinas',enun:'Edificio solo de oficinas, planta baja + 3, con 700 m² construidos por planta (2.800 m² en total) y 550 m² útiles de oficina en cada una. Sin extinción automática.',
+ b:{m:1,n:3,h:10.5,up:'Oficinas',pb:[{t:'Oficinas'}]},els:[
+ D(0,'edif','¿Cabe todo en un solo sector?',['Sí','No, al menos dos sectores'],1,'Administrativo: 2.500 m² como máximo por sector. Con 2.800 m² hacen falta al menos dos.',T11,'Sectores'),
+ D(2,'up','Separación entre los dos sectores',['EI 60','EI 90','EI 120'],0,'Administrativo con h ≤ 15 m: EI 60. Si la separación es un forjado, REI 60.',T12,'Sectores'),
+ D(3,'up','Ocupación de cada planta',['55 personas','110 personas','275 personas'],0,'Oficinas, 10 m² por persona: 550 / 10 = 55.',O2,'Ocupación'),
+ D(3,'esc','¿Basta con una escalera?',['Sí, si el recorrido no pasa de 25 m','No, hacen falta dos'],0,'55 personas por planta (hasta 100) y h ≤ 28 m: vale una salida de planta si ningún recorrido pasa de 25 m.',T31,'Recorridos y salidas'),
+ D(3,'esc','Protección mínima de la escalera',ESC3,0,'Administrativo hasta 14 m: puede ser no protegida. Como une sectores distintos, tiene que mantener la compartimentación entre ellos o quedar dentro de uno.',T51+' y nota (2)','Escaleras'),
+ D(4,'edif','¿Lleva BIE?',SN,0,'Administrativo de más de 2.000 m²: sí, de 25 mm.',T41,'Dotación PCI'),
+ D(4,'edif','Detección automática',['No hace falta','Solo en zonas de riesgo alto','En todo el edificio'],1,'De más de 2.000 m² y hasta 5.000 m²: detectores en las zonas de riesgo alto. En todo el edificio, a partir de más de 5.000 m².',T41,'Dotación PCI')]},
+{id:'s1',lvl:2,title:'Viviendas con garaje',enun:'Edificio de viviendas de planta baja + 6. Garaje de 900 m² en el sótano, con escalera propia al exterior; el ascensor de las viviendas sí baja hasta él. Cuarto de basuras de 10 m² en planta baja y sala de calderas de 220 kW en el sótano.',
+ b:{m:1,n:6,h:20,up:'Viviendas',pb:[{t:'Portal',w:1.6},{t:'Basuras',s:'10 m²',k:'bas'}],sot:[[{t:'Garaje',s:'900 m²',k:'gar',w:1.5},{t:'Calderas',s:'220 kW',k:'cal'}]],vi:1},els:[
+ D(1,'bas','Cuarto de basuras de 10 m²',[NR,RB,RM],1,'Almacén de residuos de 5 a 15 m²: riesgo bajo.',T21,'Riesgo especial'),
+ D(1,'cal','Sala de calderas de 220 kW',[RB,RM,RA_],1,'De 200 a 600 kW: riesgo medio. Por eso lleva vestíbulo, aunque esté junto al garaje.',T21,'Riesgo especial'),
+ D(2,'up','Paredes del sector de viviendas',['EI 60','EI 90','EI 120'],1,'Vivienda sobre rasante con 15 < h ≤ 28 m: EI 90.',T12,'Sectores'),
+ D(2,'up','Separación entre viviendas',['EI 30','EI 60','EI 90'],1,'Entre viviendas, EI 60.',T11,'Sectores'),
+ D(2,'gar','Paredes y techo del garaje',['EI 90','EI 120','EI 180'],1,'Aparcamiento: EI 120; el techo, REI 120.',T12,'Sectores'),
+ D(2,'vi','Acceso al ascensor desde el garaje',['Basta la puerta E 30 del ascensor','Vestíbulo de independencia','No hace falta nada'],1,'En aparcamientos y en zonas de riesgo especial el ascensor lleva siempre vestíbulo de independencia.','SI 1-1.4','Puertas y vestíbulos'),
+ D(3,'esc','Escalera de las viviendas',ESC3,1,'Vivienda con 14 < h ≤ 28 m: protegida.',T51,'Escaleras'),
+ D(3,'esc','Puertas de la escalera en cada planta',['EI2 30-C5','EI2 45-C5','EI2 60-C5'],2,'Escalera protegida: accesos con puertas EI2 60-C5.','Anejo SI A, Escalera protegida','Puertas y vestíbulos'),
+ D(4,'edif','¿Columna seca en las viviendas?',SN,1,'En vivienda se exige con h > 24 m. Aquí hay 20 m.',T41,'Dotación PCI')]},
+{id:'s7',lvl:2,title:'Hotel de 60 habitaciones',enun:'Hotel de planta baja + 5, con 700 m² construidos por planta (4.200 m² en total) y más de 50 alojados. En planta baja, cocina de 35 kW y lavandería de 60 m². El edificio no tiene extinción automática general.',
+ b:{f:'L',e2:1,n:5,h:15,up:'Habitaciones',pb:[{t:'Vestíbulo'},{t:'Cocina',s:'35 kW',k:'coc'},{t:'Lavand.',s:'60 m²',k:'lav'}]},els:[
+ D(0,'edif','¿Cuántos sectores como mínimo?',['Uno','Dos','Uno por planta'],1,'Residencial Público: 2.500 m² por sector. 4.200 / 2.500 = 1,7: al menos dos.',T11,'Sectores'),
+ D(1,'coc','Cocina de 35 kW',[RB,RM,RA_],1,'De 30 a 50 kW: riesgo medio. En Residencial Público lo es aunque los aparatos tengan extinción automática.',T21+' y nota (2)','Riesgo especial'),
+ D(1,'lav','Lavandería de 60 m²',[NR,RB,RM],1,'Lavanderías de 20 a 100 m²: riesgo bajo.',T21,'Riesgo especial'),
+ D(2,'up','Paredes y puertas de las habitaciones',['EI 60 y puerta EI2 30-C5','EI 60 y puerta normal','EI 90 y puerta EI2 45-C5'],0,'Paredes EI 60 siempre. La puerta EI2 30-C5 se exige porque el establecimiento pasa de 500 m².',T11,'Puertas y vestíbulos'),
+ D(3,'esc','¿Basta con una escalera?',['Sí, hasta 100 personas por planta','No, hacen falta dos'],1,'En Residencial Público, una sola salida solo se admite hasta la segunda planta por encima de la de salida, salvo hasta 20 plazas con detección y alarma.',T31+' y nota (2)','Recorridos y salidas'),
+ D(3,'esc','Protección de las escaleras',ESC3,1,'Residencial Público: no protegida solo en baja más una; protegida hasta 28 m.',T51,'Escaleras'),
+ D(3,'up','Recorrido máximo hasta una salida de planta',['25 m','35 m','50 m'],1,'Con varias salidas y ocupantes que duermen, 35 m.',T31,'Recorridos y salidas'),
+ D(3,'up','¿Zona de refugio o paso accesible a otro sector?',SN,0,'Residencial Público con h > 14 m: sí, en las plantas sin salida de edificio accesible. Aquí hay 15 m.','SI 3-9.1','Discapacidad'),
+ D(4,'coc','¿Extinción automática en la cocina?',SN,0,'En Residencial Público es obligatoria si la potencia pasa de 20 kW.',T41,'Dotación PCI'),
+ D(4,'edif','¿Detección y alarma?',SN,0,'Residencial Público de más de 500 m²: sí.',T41,'Dotación PCI')]},
+{id:'s8',lvl:2,title:'Colegio de primaria',enun:'Colegio de primaria de planta baja + 2, con 1.500 m² construidos por planta (4.500 m² en total). Cada planta alta tiene 8 aulas de 60 m² útiles. Sin extinción automática.',
+ b:{e2:1,n:2,h:7,up:'Aulas',pb:[{t:'Aulas y comedor'}]},els:[
+ D(0,'edif','¿Cuántos sectores como mínimo?',['Uno','Dos','Tres'],1,'Docente de más de una planta: 4.000 m² por sector. Con 4.500 m² hacen falta dos.',T11,'Sectores'),
+ D(2,'up','Separación entre sectores',['EI 60','EI 90','EI 120'],0,'Docente con h ≤ 15 m: EI 60 (REI 60 si es forjado).',T12,'Sectores'),
+ D(3,'up','Ocupación de las 8 aulas',['48 personas','240 personas','320 personas'],2,'Aulas, 1,5 m² por persona: 8 × 60 / 1,5 = 320.',O2,'Ocupación'),
+ D(3,'esc','¿Basta con una escalera?',['Sí, hasta 100 personas','No, hacen falta al menos dos'],1,'En infantil, primaria y secundaria una sola salida se admite hasta 50 alumnos.',T31,'Recorridos y salidas'),
+ D(3,'esc','Protección mínima de las escaleras',ESC3,0,'Docente hasta 14 m: pueden ser no protegidas. Al repartir la gente hay que suponer una inutilizada.',T51+'; SI 3-4.1','Escaleras'),
+ D(3,'up','Recorrido máximo hasta una salida de planta',['25 m','35 m','50 m'],1,'En plantas de infantil y primaria, 35 m con varias salidas.',T31,'Recorridos y salidas'),
+ D(4,'edif','¿Lleva BIE?',SN,0,'Docente de más de 2.000 m²: sí.',T41,'Dotación PCI'),
+ D(4,'edif','Detección automática',['No hace falta','Solo en zonas de riesgo alto','En todo el edificio'],1,'De más de 2.000 m² y hasta 5.000 m²: en zonas de riesgo alto.',T41,'Dotación PCI')]},
+{id:'s9',lvl:2,title:'Restaurante bajo viviendas',enun:'Edificio de viviendas de planta baja + 6. En planta baja hay un restaurante de 300 m² construidos, con un comedor de 180 m² útiles para público sentado y una cocina de 40 kW sin extinción automática.',
+ b:{f:'at',n:6,h:20,up:'Viviendas',pb:[{t:'Portal',w:.8},{t:'Comedor',s:'180 m²',k:'loc',w:1.5},{t:'Cocina',s:'40 kW',k:'coc'}]},els:[
+ D(0,'loc','¿El restaurante tiene que ser un sector aparte?',['No, tiene menos de 500 m²','Sí, tenga la superficie que tenga'],1,'Todo establecimiento es sector diferenciado. La excepción de los 500 m² no incluye Pública Concurrencia.',T11,'Sectores'),
+ D(1,'coc','Cocina de 40 kW sin extinción automática',[RB,RM,RA_],1,'De 30 a 50 kW: riesgo medio. Si los aparatos tuvieran extinción automática, en este uso no sería riesgo especial.',T21+' y nota (2)','Riesgo especial'),
+ D(2,'loc','Paredes y techo del restaurante',['EI 90','EI 120','EI 180'],1,'Pública Concurrencia con 15 < h ≤ 28 m: EI 120. La h es la del edificio, no la del local.',T12,'Sectores'),
+ D(2,'coc','Acceso a la cocina desde el comedor',['Puerta EI2 45-C5',V2,'Puerta EI2 60-C5'],1,'Riesgo medio: vestíbulo y dos puertas EI2 30-C5. Por eso suele compensar poner extinción automática.',T22,'Puertas y vestíbulos'),
+ D(3,'loc','Ocupación del comedor',['90 personas','120 personas','180 personas'],1,'Público sentado, 1,5 m² por persona: 180 / 1,5 = 120.',O2,'Ocupación'),
+ D(3,'loc','Salidas del comedor',['Una, si el recorrido no pasa de 25 m','Al menos dos'],1,'120 personas superan las 100: al menos dos salidas.',T31,'Recorridos y salidas'),
+ D(4,'coc','¿La extinción automática en la cocina es obligatoria?',SN,1,'En Pública Concurrencia es obligatoria a partir de más de 50 kW. Con 40 kW es voluntaria, pero evita que la cocina sea riesgo especial.',T41,'Dotación PCI'),
+ D(4,'loc','¿Lleva BIE?',SN,1,'Pública Concurrencia: a partir de más de 500 m². Aquí hay 300 m².',T41,'Dotación PCI')]},
+{id:'s2',lvl:2,title:'Torre de oficinas',enun:'Edificio de oficinas de planta baja + 8, con 1.800 m² construidos por planta (16.200 m² en total) y unas 160 personas en cada una. Centro de transformación de aislamiento seco en planta baja. Sin extinción automática.',
+ b:{e2:1,n:8,h:27,up:'Oficinas',pb:[{t:'Vestíbulo',w:1.6},{t:'Transform.',s:'seco',k:'ct'}]},els:[
+ D(0,'edif','¿Cómo lo sectorizas?',['Todo el edificio, un sector','Un sector por planta','Un sector cada dos plantas'],1,'Máximo 2.500 m² por sector: cabe una planta de 1.800 m², pero dos ya son 3.600 m².',T11,'Sectores'),
+ D(1,'ct','Centro de transformación seco',[NR,RB,RM],1,'Con aislamiento dieléctrico seco, riesgo bajo en todo caso.',T21,'Riesgo especial'),
+ D(2,'up','Forjados entre plantas',['REI 60','REI 90','REI 120'],1,'Administrativo con 15 < h ≤ 28 m: REI 90.',T12,'Sectores'),
+ D(3,'esc','Protección mínima de las escaleras',ESC3,1,'27 m no llega a superar 28 m: protegidas. Con una planta más serían especialmente protegidas.',T51,'Escaleras'),
+ D(3,'up','Plazas de silla de ruedas en el refugio de cada planta',['1','2','5'],1,'Una por cada 100 ocupantes o fracción: 160 personas, 2 plazas.','SI 3-9.1','Discapacidad'),
+ D(3,'up','Plazas para otra movilidad reducida, por planta',['2','4','5'],2,'Una por cada 33 ocupantes o fracción: 160 / 33 = 4,8, son 5.','SI 3-9.1','Discapacidad'),
+ D(4,'edif','¿Ascensor de emergencia?',SN,1,'Solo en plantas con h > 28 m.',T41,'Dotación PCI'),
+ D(4,'edif','¿Columna seca?',SN,0,'h > 24 m: sí.',T41,'Dotación PCI'),
+ D(4,'edif','Detección automática',['No hace falta','Solo en zonas de riesgo alto','En todo el edificio'],2,'Administrativo de más de 5.000 m²: en todo el edificio.',T41,'Dotación PCI')]},
+{id:'s10',lvl:3,title:'Oficinas, tienda y garaje',enun:'Siete plantas de oficinas de 900 m² construidos (6.300 m²) sobre una tienda de 900 m² en planta baja con salida propia a la calle. Debajo, garaje de 1.800 m² con 70 plazas, vinculado al horario de las oficinas. Sin extinción automática.',
+ b:{f:'pod',n:7,h:25.9,up:'Oficinas',pb:[{t:'Portal'},{t:'Tienda',s:'900 m²',k:'loc',w:2.2}],sot:[[{t:'Garaje',s:'1.800 m²',k:'gar'}]],vi:1,baja:1},els:[
+ D(0,'loc','¿La tienda va en el sector de las oficinas?',['Sí, el edificio es de oficinas','No, es sector propio'],1,'Es otro establecimiento, así que es sector diferenciado.',T11,'Sectores'),
+ D(0,'up','Mínimo de sectores para las oficinas',['Dos','Tres','Siete'],1,'6.300 / 2.500 = 2,5: al menos tres, sin contar los descuentos por escaleras protegidas y locales de riesgo.',T11,'Sectores'),
+ D(2,'up','Separación entre sectores de oficinas',['EI 60','EI 90','EI 120'],1,'Administrativo con 15 < h ≤ 28 m: EI 90.',T12,'Sectores'),
+ D(2,'loc','Paredes y techo de la tienda',['EI 90','EI 120','EI 180'],1,'Comercial con 15 < h ≤ 28 m: EI 120. La tienda exige más que las oficinas que tiene encima.',T12,'Sectores'),
+ D(2,'vi','Paso del garaje a la escalera',['Puerta EI2 60-C5',V2,'Puerta EI2 45-C5'],1,'Aparcamiento con otro uso: siempre vestíbulo de independencia.',T11,'Puertas y vestíbulos'),
+ D(3,'esc','Escaleras en las plantas de oficinas',ESC3,1,'Administrativo hasta 28 m: protegida. En el tramo de garaje, especialmente protegida.',T51,'Escaleras'),
+ D(3,'gar','Ocupación del garaje',['45 personas','120 personas','70 personas'],1,'Vinculado a una actividad con horario, 15 m² por persona: 1.800 / 15 = 120. No se cuenta por plazas.',O2,'Ocupación'),
+ D(3,'gar','Salidas de planta del garaje',['Una, con recorrido de hasta 35 m','Al menos dos'],1,'120 personas superan las 100. Si fuera de viviendas, 1.800 / 40 = 45 personas y podría bastar una.',T31,'Recorridos y salidas'),
+ D(3,'gar','¿Zona de refugio o paso accesible a otro sector en el garaje?',SN,0,'Plantas de aparcamiento de más de 1.500 m²: sí, si no tienen salida de edificio accesible.','SI 3-9.1','Discapacidad'),
+ D(4,'gar','Caudal de extracción de humos',['8.400 l/s','10.500 l/s','7.000 l/s'],1,'70 plazas × 150 l/s = 10.500 l/s.','SI 3-8.2','Control de humo'),
+ D(4,'edif','¿Columna seca?',SN,0,'h de 25,9 m, más de 24 m: sí.',T41,'Dotación PCI'),
+ D(4,'fach','Separación máxima del camión a la fachada',['23 m','18 m','10 m'],2,'Con más de 20 m de altura de evacuación, 10 m.','SI 5-1.2','Bomberos')]},
+{id:'s11',lvl:3,title:'Torre de viviendas de 31 m',enun:'Torre de viviendas de planta baja + 10, con 480 m² construidos por planta de viviendas (4.800 m²). Tienda de 250 m² en planta baja. En el sótano, garaje de 1.200 m² y trasteros de 140 m². La escalera común baja al garaje.',
+ b:{f:'pod',m:1,e2:1,n:10,h:31,up:'Viviendas',pb:[{t:'Portal'},{t:'Tienda',s:'250 m²',k:'loc',w:1.8}],sot:[[{t:'Garaje',s:'1.200 m²',k:'gar',w:1.3},{t:'Trasteros',s:'140 m²',k:'tra'}]],vi:1,baja:1},els:[
+ D(0,'up','Mínimo de sectores para las viviendas',['Uno','Dos','Uno por planta'],1,'4.800 / 2.500 = 1,9: al menos dos.',T11,'Sectores'),
+ D(1,'tra','Trasteros, 140 m² en total',[RB,RM,RA_],1,'De 100 a 500 m²: riesgo medio. Dividirlos en dos zonas independientes de hasta 100 m² es una opción que recoge el comentario del Ministerio.',T21+' y comentario','Riesgo especial'),
+ D(2,'up','Separación entre sectores de viviendas',['EI 60','EI 90','EI 120'],2,'Vivienda con h > 28 m: EI 120.',T12,'Sectores'),
+ D(2,'loc','Paredes y techo de la tienda',['EI 90','EI 120','EI 180'],2,'Comercial con h > 28 m: EI 180. Es el dato que más se escapa: manda la h del edificio.',T12,'Sectores'),
+ D(2,'vi','Paso del garaje a la escalera',['Puerta EI2 60-C5',V2,'Puerta EI2 30-C5'],1,'Aparcamiento con otro uso: siempre vestíbulo.',T11,'Puertas y vestíbulos'),
+ D(3,'esc','¿Basta con una escalera?',['Sí, hay pocas personas por planta','No, hacen falta dos'],1,'Una sola salida de planta solo se admite con altura descendente de hasta 28 m, aunque haya poca gente.',T31,'Recorridos y salidas'),
+ D(3,'esc','Protección de las escaleras',ESC3,2,'Vivienda con h > 28 m: especialmente protegida.',T51,'Escaleras'),
+ D(3,'up','¿Zona de refugio o paso accesible a otro sector?',SN,0,'Residencial Vivienda con h > 28 m: sí, en plantas sin salida de edificio accesible.','SI 3-9.1','Discapacidad'),
+ D(4,'edif','¿Ascensor de emergencia?',SN,0,'Plantas con h > 28 m: sí.',T41,'Dotación PCI'),
+ D(4,'edif','¿Detección y alarma en las viviendas?',SN,1,'En Residencial Vivienda, con h > 50 m.',T41,'Dotación PCI'),
+ D(4,'fach','Separación máxima del camión a la fachada',['23 m','18 m','10 m'],2,'Con más de 20 m de altura de evacuación, 10 m.','SI 5-1.2','Bomberos')]},
+{id:'s12',lvl:3,title:'Residencia de mayores',enun:'Residencia geriátrica, uso Hospitalario, de planta baja + 3 y 1.300 m² construidos por planta, sin salidas directas al exterior desde las plantas altas. Cocina de 45 kW en planta baja. Garaje de 800 m² en el sótano.',
+ b:{f:'L',e2:1,m:1,n:3,h:10.5,up:'Habitaciones',pb:[{t:'Zonas comunes',w:1.6},{t:'Cocina',s:'45 kW',k:'coc'}],sot:[[{t:'Garaje',s:'800 m²',k:'gar'}]],vi:1},els:[
+ D(0,'up','¿Cómo sectorizas cada planta de habitaciones?',['Un sector por planta','Al menos dos sectores por planta','Un sector cada dos plantas'],1,'Hospitalización: al menos dos sectores por planta, de 1.500 m² como máximo, para poder pasar a los residentes al de al lado sin bajar escaleras.',T11,'Sectores'),
+ D(1,'coc','Cocina de 45 kW',[RB,RM,RA_],1,'De 30 a 50 kW: riesgo medio. En Hospitalario lo es aunque los aparatos tengan extinción automática.',T21+' y nota (2)','Riesgo especial'),
+ D(2,'up','Separación entre sectores',['EI 60','EI 90','EI 120'],1,'Hospitalario con h ≤ 15 m: EI 90.',T12,'Sectores'),
+ D(2,'vi','Paso del garaje al edificio',['Puerta EI2 60-C5',V2,'Puerta EI2 45-C5'],1,'Aparcamiento con otro uso: siempre vestíbulo.',T11,'Puertas y vestíbulos'),
+ D(3,'esc','Protección mínima de las escaleras',ESC3,1,'En zonas de hospitalización no se admite la no protegida. Protegida, hasta 14 m.',T51,'Escaleras'),
+ D(3,'up','Recorrido máximo hasta una salida de planta',['25 m','35 m','50 m'],1,'Plantas de hospitalización con varias salidas: 35 m.',T31,'Recorridos y salidas'),
+ D(3,'up','Recorrido hasta tener dos alternativas',['15 m','25 m','35 m'],0,'En hospitalización, 15 m. En el resto de usos, lo que se admite con una sola salida.',T31,'Recorridos y salidas'),
+ D(3,'up','Anchura de los pasillos de evacuación',['1,00 m','1,50 m','2,20 m'],2,'Hospitalario: 2,20 m, y 2,10 m en el paso por puertas. Tiene que caber una cama.','SI 3-4.2, Tabla 4.1, nota (3)','Anchuras y puertas'),
+ D(4,'coc','¿Extinción automática en la cocina?',SN,0,'En Hospitalario es obligatoria si la potencia pasa de 20 kW.',T41,'Dotación PCI'),
+ D(4,'edif','¿BIE y detección?',['Las dos, siempre','Según la superficie','Solo detección'],0,'En Hospitalario, BIE y sistema de detección y alarma en todo caso.',T41,'Dotación PCI'),
+ D(4,'edif','¿Columna seca?',SN,1,'En Hospitalario se exige con h > 15 m. Aquí hay 10,5 m.',T41,'Dotación PCI')]}
+];
+const GUN=[['','Cualquiera'],['viv','Viviendas'],['adm','Oficinas'],['rp','Hotel'],['doc','Colegio'],['com','Comercial'],['hos','Residencia']];let gUso='';
+function secList(){session=null;document.body.classList.remove('exam');
+  const op=[1,2,3].find(l=>SEC.some(r=>r.lvl===l&&!(store.secOk||{})[r.id]))||1;
+  app.innerHTML=`<h2 style="margin-top:4px">Sectoriza tú</h2><p class="lead">Un edificio y una decisión cada vez, en el orden de un proyecto real. El dibujo te marca la zona de la que se habla y te corrijo al momento.</p>
+  ${[1,2,3].map(l=>{const L=SEC.filter(r=>r.lvl===l),d=L.filter(r=>(store.secOk||{})[r.id]).length;return `<details class="lvl" ${l===op?'open':''}><summary><div class="lvh"><div><b>${SLV[l][0]}</b><small>${SLV[l][1]}</small></div><span class="lvc">${d}/${L.length}</span></div><div class="bar"><i style="width:${100*d/L.length}%"></i></div></summary>
+   <div class="clist">${L.map((r,k)=>{const b=(store.secBest||{})[r.id],ok=(store.secOk||{})[r.id];return `<button class="citem" data-s="${SEC.indexOf(r)}"><span class="cn">${l}.${k+1}</span><span class="ct"><b>${esc(r.title)}</b><small>${r.els.length} decisiones${!ok&&b?` · mejor resultado ${b}/${r.els.length}`:''}</small></span><span class="cd">${ok?'✓ Sin fallos':''}</span></button>`}).join('')}</div></details>`}).join('')}
+  <h2>Edificio aleatorio</h2><p class="lead">Uno distinto cada vez, para seguir practicando sin repetir.</p>
+  <div class="chips" id="gu">${GUN.map(([k,v])=>`<button data-u="${k}" aria-pressed="${gUso===k}">${v}</button>`).join('')}</div>
+  <button class="btn" id="sgen" style="width:100%;margin-top:12px">Generar edificio</button>
+  <div class="nav"><button class="btn sec" id="h">Volver</button></div>`;
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>secView(+b.dataset.s));
+  app.querySelectorAll('#gu button').forEach(b=>b.onclick=()=>{gUso=b.dataset.u;app.querySelectorAll('#gu button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  document.getElementById('sgen').onclick=()=>secView(genSec(gUso));document.getElementById('h').onclick=home;window.scrollTo(0,0);
+}
+const secX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>';
+function secView(i){
+  const r=typeof i==='number'?SEC[i]:i,N=r.els.length,res=[];session=null;
+  /* la segunda escalera no se dibuja hasta el resumen: daría la respuesta */
+  const pb=r.els.some(e=>/basta con una escalera|Número de escaleras/i.test(e.l))?{...r.b,e2:0}:r.b;
+  const head=k=>`<div class="exh"><button class="exx" id="quit" aria-label="Salir del ejercicio">${secX}</button><div class="bar"><i style="width:${100*Math.max(k,0)/N}%"></i></div><span class="cnt">${k<0?'':`${Math.min(k+1,N)} / ${N}`}</span></div>`;
+  const quit=()=>{document.getElementById('quit').onclick=secList};
+  const intro=()=>{document.body.classList.add('exam');const st=[...new Set(r.els.map(e=>e.s))];
+    app.innerHTML=`${head(-1)}<div class="exq"><span class="tag" style="--c:var(--si1)">${r.gen?'Edificio aleatorio':SLV[r.lvl][0]}</span><h2 class="sqh">${esc(r.title)}</h2>
+     <div class="edw">${edif(pb)}</div><p>${esc(r.enun)}</p>
+     <h3 class="sqs">Qué vas a decidir</h3><ol class="sqo">${st.map(s=>{const c=r.els.filter(e=>e.s===s).length;return `<li><b>${SST[s]}</b> <small>${c} ${c>1?'decisiones':'decisión'}</small></li>`}).join('')}</ol></div>
+     <div class="dock"><button class="btn" id="next">Empezar</button></div>`;
+    quit();document.getElementById('next').onclick=()=>step(0);window.scrollTo(0,0)};
+  const step=k=>{const e=r.els[k];
+    app.innerHTML=`${head(k)}<div class="exq"><div class="edw st">${edif(pb,e.z)}</div>
+     <div class="meta"><span class="tag" style="--c:var(--si1)">${SST[e.s]}</span><button class="lnk" id="dat">Ver datos</button></div>
+     <p class="q">${esc(e.l)}</p><div class="opts">${e.o.map((o,j)=>`<button class="opt" data-i="${j}">${esc(o)}</button>`).join('')}</div><div id="fb"></div></div>
+     <div class="dock"><button class="btn" id="next" disabled>Elige una respuesta</button></div>`;
+    quit();document.getElementById('dat').onclick=()=>uiAlert(r.enun);
+    const nx=document.getElementById('next');nx.onclick=()=>k+1<N?step(k+1):end();
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.disabled)return;const g=+b.dataset.i===e.a;res[k]=g;topRec(e.tp,g);markDay();save();
+      app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===e.a)x.classList.add('ok')});if(!g)b.classList.add('ko');
+      document.getElementById('fb').innerHTML=`<div class="fb ${g?'':'ko'}"><h3>${g?'Correcto':'Era: '+esc(e.o[e.a])}</h3><span class="ref" style="margin-top:0">${esc(e.r)}</span><p>${esc(e.e)}</p>${doubtBtn('Sectoriza · '+r.title,e.l)}</div>`;
+      nx.disabled=false;nx.textContent=k+1<N?'Siguiente':'Ver resumen';nx.focus({preventScroll:true});
+      const f=document.getElementById('fb').getBoundingClientRect(),ov=f.bottom-(innerHeight-90);if(ov>0)window.scrollBy({top:ov,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+    window.scrollTo(0,0)};
+  const end=()=>{document.body.classList.remove('exam');const ok=res.filter(Boolean).length;
+    if(r.gen){if(ok===N)store.secGen=(store.secGen||0)+1}else{store.secBest=store.secBest||{};store.secBest[r.id]=Math.max(store.secBest[r.id]||0,ok);if(ok===N){store.secOk=store.secOk||{};store.secOk[r.id]=1}}
+    save();checkAch();
+    const nxt=r.gen?-1:SEC.findIndex(x=>!(store.secOk||{})[x.id]&&x.id!==r.id);
+    app.innerHTML=`<h2 style="margin-top:4px">${esc(r.title)}</h2><p class="score" style="color:${ok===N?'var(--green)':ok/N>=.7?'var(--amber)':'var(--red)'}">${ok}/${N}</p><p class="lead">${ok===N?'Edificio resuelto sin fallos.':'Este es el edificio bien resuelto. Repasa lo marcado en rojo.'}</p>
+     <div class="edw">${edif(r.b)}</div>
+     ${[...new Set(r.els.map(e=>e.s))].map(s=>`<h3 class="sqs">${SST[s]}</h3><div class="sqr">${r.els.map((e,k)=>e.s!==s?'':`<div class="${res[k]?'ok':'ko'}"><span aria-label="${res[k]?'Acertada':'Fallada'}">${res[k]?'✓':'✗'}</span><div><small>${esc(e.l)}</small><b>${esc(e.o[e.a])}</b></div></div>`).join('')}</div>`).join('')}
+     <div class="nav"><button class="btn sec" id="back">Ejercicios</button>${ok<N&&!r.gen?'<button class="btn" id="again">Repetir</button>':r.gen?'<button class="btn" id="again">Otro edificio</button>':nxt>=0?'<button class="btn" id="nxt">Siguiente ejercicio</button>':''}</div>`;
+    bind({'back':secList,'again':()=>secView(r.gen?genSec(gUso):i),'nxt':()=>secView(nxt)});window.scrollTo(0,0)};
+  intro();
+}
+
 const QR=[
 {id:'r01',q:'Altura de colocación de un extintor portátil sobre soporte en pared:',o:['Parte superior entre 80 y 120 cm','Base a 1,50 m','Parte superior a 1,70 m como máximo','Indiferente si está señalizado'],a:0,e:'Preferentemente sobre soportes en paramentos verticales, con la parte superior del extintor entre 80 y 120 cm del suelo.',r:RA+', 4.4'},
 {id:'r02',q:'Recorrido máximo horizontal desde un origen de evacuación hasta un extintor:',o:['10 m','15 m','20 m','25 m'],a:1,e:'15 m desde cualquier punto del sector considerado origen de evacuación (lo mismo que fija el DB SI).',r:RA+', 4.4'},
@@ -2250,7 +2446,7 @@ function homePracticar(){
   </div>
   <h2>Sobre plano</h2>
   <div class="rows">
-   ${row('p-sec','grid','var(--si1)','Sectoriza tú','Decide cada puerta, muro y local')}
+   ${row('p-sec','grid','var(--si1)','Sectoriza tú','12 edificios por niveles y aleatorios')}
    ${row('p-rev','eye','var(--red)','Revisor de planos','Encuentra lo que no cumple')}
    ${row('p-pr','flag','var(--amber)','Revisor PCI','Encuentra los errores de una instalación')}
   </div>`;
