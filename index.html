@@ -331,6 +331,35 @@ body.exam .wrap{padding-top:0;padding-bottom:calc(100px + env(safe-area-inset-bo
 .ladb:focus-visible{outline:3px solid var(--si5);outline-offset:2px}
 .inst{width:100%;margin-top:10px}
 .stp{margin:0 0 14px;padding-left:22px}.stp li{margin:8px 0}
+/* ---- Teoría y orden ---- */
+.tabbar{grid-template-columns:repeat(5,1fr);padding-left:4px;padding-right:4px}.tab .ti{width:52px}
+@media (max-width:350px){.tab{font-size:11px}}
+.lsec{font-size:14px;font-weight:700;color:var(--c);margin:22px 0 8px}
+.lnum{font-weight:700;font-size:16px}.lnum.ok{background:#0E7446!important;color:#fff!important}
+.lec h2{font-size:25px;line-height:1.2;margin:4px 0 14px}
+.lec h3{font-size:18px;margin:26px 0 8px}
+.lec p,.lec li{line-height:1.55}.lec ul,.lec ol{padding-left:22px;margin:8px 0}.lec li{margin:6px 0}
+.lx{border-radius:12px;padding:12px 14px;margin:14px 0}
+.lx.idea{background:var(--ok-bg)}
+.lx.ojo{background:color-mix(in srgb,var(--amber) 16%,var(--surface))}
+.lx.obra,.lx.ej{background:var(--surface);border:1px solid var(--line)}
+.ltw{overflow-x:auto;margin:10px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ltb{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.35}
+.ltb th,.ltb td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}
+.ltb tbody tr:last-child th,.ltb tbody tr:last-child td{border-bottom:none}
+.ltb thead th{font-size:13px;color:var(--muted);font-weight:600}
+.ltb tbody th{font-weight:600;min-width:112px}.ltb td{min-width:74px}
+.ltw:focus-visible{outline:3px solid var(--si5);outline-offset:2px}
+.w4 .ltb{font-size:13px}.w4 th,.w4 td{padding:8px 5px 8px 7px}.w4 .ltb td,.w4 .ltb tbody th{min-width:0}
+.w5 .ltb{font-size:12.5px}.w5 th,.w5 td{padding:8px 5px}.w5 .ltb thead th{font-size:12px}.w5 .ltb td,.w5 .ltb tbody th{min-width:0}
+.ltd{font-size:13px;color:var(--muted);margin:10px 0 -4px}
+.lvh .lvc{white-space:nowrap}
+.fq{display:block;font-size:15px}
+.acx{flex:1;min-width:0}.acp{display:flex;align-items:center;gap:8px;margin-top:6px}.acp .bar{flex:1;margin:0}.acp .bar i{display:block}
+.ach.off{opacity:1}.ach.off b{color:var(--muted)}
+.gc{color:var(--muted);font-weight:500}
+details.lvl summary{cursor:pointer;list-style:none;padding:4px 0}details.lvl summary::-webkit-details-marker{display:none}
+details.lvl .lvc::after{content:" ›";display:inline-block;margin-left:6px;transition:transform .15s}details.lvl[open] .lvc::after{transform:rotate(90deg)}
 </style>
 </head>
 <body>
@@ -342,8 +371,9 @@ body.exam .wrap{padding-top:0;padding-bottom:calc(100px + env(safe-area-inset-bo
 <div class="wrap"><main id="app"></main></div>
 <nav class="tabbar" aria-label="Secciones">
   <button class="tab" data-tab="inicio"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Inicio</button>
+  <button class="tab" data-tab="aprender"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14"/></svg></span>Aprender</button>
   <button class="tab" data-tab="practicar"><span class="ti"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>Practicar</button>
-  <button class="tab" data-tab="casos"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path d="M8 7h8M8 11h6"/></svg></span>Casos</button>
+  <button class="tab" data-tab="casos"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M16 10h2a1 1 0 0 1 1 1v10M3 21h18M9 7h3M9 11h3M9 15h3"/></svg></span>Casos</button>
   <button class="tab" data-tab="progreso"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Progreso</button>
 </nav>
 <div id="modal"></div>
@@ -688,7 +718,8 @@ let store={fails:{},hits:0,total:0};
 try{const s=localStorage.getItem(KEY);if(s)store=Object.assign(store,JSON.parse(s))}catch(e){}
 function save(){store.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}if(typeof schedulePush==='function')schedulePush()}
 const SRS_INT=[0,1,3,7];
-function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return ymd(d)}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 store.srs=store.srs||{};Object.keys(store.fails||{}).forEach(id=>{if(!store.srs[id])store.srs[id]={b:0,due:addDays(0)}});
 const srsDue=()=>Object.entries(store.srs||{}).filter(([id,q])=>q.due<=addDays(0)).map(([id])=>id);
 
@@ -701,6 +732,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 
 function home(){document.body.classList.remove('exam');updChrome();window.scrollTo(0,0);
   if(curTab==='casos')return casesList();
+  if(curTab==='aprender')return homeAprender();
   if(curTab==='practicar')return homePracticar();
   if(curTab==='progreso')return homeProgreso();
   return homeInicio();
@@ -779,15 +811,17 @@ function chainItems(n){const pool=CHAINS.filter(f=>{const x=f();return sel.has(x
 
 /* ---- Configuración de sesión ---- */
 const CFG={type:'mix',n:10,mode:'study',topics:null};
-const TYPEN={mix:'Examen mixto',teo:'Solo teoría',calc:'Solo cálculo',chain:'Cálculo encadenado'};
-function setupView(type){
-  CFG.type=type;const T=new Set(CFG.topics||TOPICS);
-  app.innerHTML=`<h2>${TYPEN[type]}</h2>
+const TYPEN={mix:'Examen mixto',teo:'Solo teoría',calc:'Solo cálculo',chain:'Cálculo encadenado',lec:'Test de lección',fails:'Repaso',weak:'Puntos débiles',sim:'Simulacro',pcid:'Diseño PCI'};
+const TBL={SI1:['Sectores','Puertas y vestíbulos','Riesgo especial'],SI2:['Fachadas y cubiertas'],SI3:['Ocupación','Recorridos y salidas','Anchuras y puertas','Escaleras','Control de humo','Discapacidad'],SI4:['Dotación PCI'],SI5:['Bomberos'],RI:['RIPCI: colocación','RIPCI: diseño']};
+function setupView(type,keep){
+  CFG.type=type;const T=keep||new Set(CFG.topics||TOPICS),ch=type==='chain';
+  app.innerHTML=`<h2>${ch?TYPEN.chain:'Examen a medida'}</h2>
   <div class="card umf">
-   <div><span class="lead">Número de ${type==='chain'?'ejercicios':'preguntas'}</span><div class="seg" id="sn">${(type==='chain'?[3,5,8]:[5,10,20,30]).map(v=>`<button data-v="${v}" aria-pressed="${CFG.n===v}">${v}</button>`).join('')}</div></div>
-   <div><span class="lead">Corrección</span><div class="seg" id="sm"><button data-v="study" aria-pressed="${CFG.mode==='study'}">Estudio · en cada pregunta</button><button data-v="exam" aria-pressed="${CFG.mode==='exam'}">Examen · al final</button></div></div>
-   ${type==='chain'?'':`<div><span class="lead">Temas</span> <button class="dbt" id="tall">Todos</button> <button class="dbt" id="tnone">Ninguno</button> <button class="dbt" id="tweak">Mis flojos</button><div class="chips" id="tp">${TOPICS.map(t=>`<button data-t="${t}" aria-pressed="${T.has(t)}">${t}</button>`).join('')}</div></div>`}
-   <p class="lead" style="margin:0">Los bloques del inicio (${[...sel].map(k=>k==='RI'?'RIPCI':k.replace('SI','SI ')).join(', ')}) también filtran. Prioridad: preguntas nuevas, falladas y de tus temas flojos; las acertadas hace poco salen menos.</p>
+   ${ch?'':`<div><b class="fq">Tipo</b><div class="seg" id="st">${[['mix','Mixto'],['teo','Teoría'],['calc','Cálculo']].map(([k,v])=>`<button data-v="${k}" aria-pressed="${type===k}">${v}</button>`).join('')}</div></div>`}
+   <div><b class="fq">${ch?'Ejercicios':'Preguntas'}</b><div class="seg" id="sn">${(ch?[3,5,8]:[5,10,20,30]).map(v=>`<button data-v="${v}" aria-pressed="${CFG.n===v}">${v}</button>`).join('')}</div></div>
+   <div><b class="fq">Corrección</b><div class="seg" id="sm"><button data-v="study" aria-pressed="${CFG.mode==='study'}">En cada pregunta</button><button data-v="exam" aria-pressed="${CFG.mode==='exam'}">Al final</button></div></div>
+   ${ch?'':`<div><b class="fq">Bloques</b><div class="blocks" id="bk">${Object.entries(BLOCKS).map(([k,v])=>`<button class="blk" style="--c:${v.c}" data-b="${k}"><b>${k==='RI'?'RIPCI':k.replace('SI','SI ')}</b><span>${v.name}</span></button>`).join('')}</div>
+   <details class="more" style="margin-top:8px"><summary>Elegir temas concretos</summary><button class="dbt" id="tall">Todos</button> <button class="dbt" id="tnone">Ninguno</button> <button class="dbt" id="tweak">Mis flojos</button><div class="chips" id="tp">${TOPICS.map(t=>`<button data-t="${t}">${t}</button>`).join('')}</div></details></div>`}
   </div>
   <div class="nav"><button class="btn sec" id="h">Volver</button><button class="btn" id="go">Empezar</button></div>`;
   if(type==='chain'&&![3,5,8].includes(CFG.n))CFG.n=5;if(type!=='chain'&&![5,10,20,30].includes(CFG.n))CFG.n=10;
@@ -795,12 +829,14 @@ function setupView(type){
   seg('sn',v=>CFG.n=+v);seg('sm',v=>CFG.mode=v);
   if(type==='chain'){document.querySelector('#sn [data-v="'+CFG.n+'"]').setAttribute('aria-pressed','true')}
   const tp=document.getElementById('tp');
-  if(tp){const sync=()=>tp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(T.has(b.dataset.t))));
+  if(tp){const bks=app.querySelectorAll('#bk .blk'),sync=()=>{tp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(T.has(b.dataset.t))));bks.forEach(b=>b.setAttribute('aria-pressed',String(TBL[b.dataset.b].some(t=>T.has(t)))))};sync();
+   bks.forEach(b=>b.onclick=()=>{const L=TBL[b.dataset.b],on=L.some(t=>T.has(t));L.forEach(t=>on?T.delete(t):T.add(t));sync()});
+   seg('st',v=>{CFG.type=v});
    tp.querySelectorAll('button').forEach(b=>b.onclick=()=>{T.has(b.dataset.t)?T.delete(b.dataset.t):T.add(b.dataset.t);sync()});
    document.getElementById('tall').onclick=()=>{TOPICS.forEach(t=>T.add(t));sync()};document.getElementById('tnone').onclick=()=>{T.clear();sync()};
    document.getElementById('tweak').onclick=()=>{const w=weakTopics().slice(0,3).map(x=>x.t);if(!w.length){uiAlert('Aún no hay datos suficientes de puntos débiles.');return}T.clear();w.forEach(t=>T.add(t));sync()}}
   document.getElementById('h').onclick=home;
-  document.getElementById('go').onclick=()=>{CFG.topics=tp?[...T]:CFG.topics;if(tp&&!T.size){uiAlert('Elige al menos un tema.');return}start(type,{n:CFG.n,mode:CFG.mode,topics:tp?T:null})};
+  document.getElementById('go').onclick=()=>{CFG.topics=tp?[...T]:CFG.topics;if(tp&&!T.size){uiAlert('Elige al menos un bloque.');return}start(ch?'chain':CFG.type,{n:CFG.n,mode:CFG.mode,topics:tp?T:null})};
   window.scrollTo(0,0);
 }
 
@@ -812,9 +848,9 @@ function start(mode,opt={}){
   else if(mode==='chain')items=chainItems(n);
   else if(mode==='weak'){items=weakItems()}
   else if(mode==='fails'){const d=srsDue();items=shuffle(Q.filter(q=>d.includes(q.id))).map(teoItem)}
-  else if(mode==='retry'){items=opt.items}
+  else if(mode==='retry'||mode==='lec'){items=opt.items}
   if(!items.length){uiAlert('No hay preguntas con esa selección de bloques y temas.');return}
-  session={items,i:0,ok:0,wrong:[],mode:opt.mode||'study',type:mode,t0:Date.now(),log:[],step:0,stepOk:[]};
+  session={items,i:0,ok:0,wrong:[],mode:opt.mode||'study',type:mode,lec:opt.lec,t0:Date.now(),log:[],step:0,stepOk:[]};
   render();window.scrollTo(0,0);
 }
 
@@ -838,7 +874,7 @@ function render(){
     <div id="fb"></div>
   </div>
   <div class="dock"><label class="dudb" id="dudw"><input type="checkbox" id="dud"><span>Estoy dudando</span></label><button class="btn hidden" id="next">${it.type==='chain'&&s.step<it.steps.length-1?'Siguiente paso':s.i+1<s.items.length?'Siguiente':'Ver resultado'}</button></div>`;
-  document.getElementById('quit').onclick=async()=>{if(s.sim&&!await uiConfirm('¿Salir del simulacro? Se pierde la nota de este intento.','Salir','Seguir'))return;if(session!==s)return;clearInterval(simTimer);if(session)session.sim=false;home()};
+  document.getElementById('quit').onclick=async()=>{if(s.sim&&!await uiConfirm('¿Salir del simulacro? Se pierde la nota de este intento.','Salir','Seguir'))return;if(session!==s)return;clearInterval(simTimer);if(session)session.sim=false;if(s.type==='lec'){document.body.classList.remove('exam');lecView(s.lec)}else home()};
   document.getElementById('next').onclick=advance;
   const dud=document.getElementById('dud');
   const done=(ok,shown)=>{if(it.type==='chain'){s.stepOk[s.step]=ok;topRec(cur.t,ok);
@@ -877,7 +913,7 @@ function answer(ok,correct,dudando,chainDone){
     store.blockHits=store.blockHits||{};store.blockHits[it.b]=(store.blockHits[it.b]||0)+1;
     if(!it.theory)store.calcHits=(store.calcHits||0)+1;
     if(it.id&&dudando){store.srs=store.srs||{};store.srs[it.id]={b:0,due:addDays(1)};store.fails[it.id]=1}
-    else if(it.id&&store.srs&&store.srs[it.id]){const q=store.srs[it.id];q.b++;if(q.b>=4){delete store.srs[it.id];delete store.fails[it.id];store.cleared=(store.cleared||0)+1}else q.due=addDays(SRS_INT[q.b])}}
+    else if(it.id&&store.srs&&store.srs[it.id]&&store.srs[it.id].due<=addDays(0)){const q=store.srs[it.id];q.b++;if(q.b>=4){delete store.srs[it.id];delete store.fails[it.id];store.cleared=(store.cleared||0)+1}else q.due=addDays(SRS_INT[q.b])}}
   else{store.streak=0;s.wrong.push(it);if(it.id){store.fails[it.id]=1;store.srs=store.srs||{};store.srs[it.id]={b:0,due:addDays(0)}}}
   s.log.push({it,ok,dud:!!dudando,given:s.lastGiven||'',correct});
   save();checkAch();
@@ -903,7 +939,8 @@ function explain(ok,e,rest){
 function result(){document.body.classList.remove('exam');
   const s=session,N=s.items.length,p=Math.round(100*s.ok/N),ms=Date.now()-(s.t0||Date.now());
   if(s.sim){clearInterval(simTimer);s.sim=false;if(p>=70)store.simOk=1;if(p>=90)store.simTop=1}
-  if(N>=10&&s.ok===N)store.perfect=1;
+  if(N>=10&&s.ok===N&&['mix','teo','calc','sim'].includes(s.type))store.perfect=1;
+  if(s.type==='lec'&&p>=80){store.lecOk=store.lecOk||{};store.lecOk[LEC[s.lec].id]=today()}
   store.hist=store.hist||[];const prev=store.hist.filter(h=>h.type===s.type).slice(-5);store.hist.push({d:today(),type:s.type||'otro',n:N,ok:s.ok,ms});if(store.hist.length>60)store.hist=store.hist.slice(-60);
   save();checkAch();
   const avg=prev.length?Math.round(100*prev.reduce((a,h)=>a+h.ok/h.n,0)/prev.length):null;
@@ -912,13 +949,15 @@ function result(){document.body.classList.remove('exam');
   const mm=Math.floor(ms/60000),ss=Math.floor(ms/1000)%60;
   app.innerHTML=`<div class="card">
    ${N===15&&s.type==='sim'?`<p class="lead"><b>Simulacro ${p>=70?'aprobado':'no aprobado'}</b> (se aprueba con el 70 %).</p>`:''}
+   ${s.type==='lec'?`<p class="lead"><b>${p>=80?'Lección completada':'Aún no: necesitas un 80 %'}</b> · ${LEC[s.lec].t}</p>`:''}
    <p class="score" style="color:${p>=70?'var(--green)':'var(--red)'}">${s.ok}/${N}</p>
-   <div class="stats"><span><strong>${p} %</strong> aciertos</span><span><strong>${mm}:${String(ss).padStart(2,'0')}</strong> tiempo</span>${avg!==null?`<span><strong>${p-avg>=0?'+':''}${p-avg}</strong> puntos frente a tu media (${avg} %) en ${TYPEN[s.type]||'este modo'}</span>`:''}${dudOk?`<span><strong>${dudOk}</strong> acertadas dudando (vuelven al repaso)</span>`:''}</div>
+   <div class="stats"><span><strong>${p} %</strong> aciertos</span><span><strong>${mm}:${String(ss).padStart(2,'0')}</strong> tiempo</span>${avg!==null&&s.type!=='lec'?`<span><strong>${p-avg>=0?'+':''}${p-avg}</strong> puntos frente a tu media (${avg} %) en ${TYPEN[s.type]||'este modo'}</span>`:''}${dudOk?`<span><strong>${dudOk}</strong> acertadas dudando (vuelven al repaso)</span>`:''}</div>
    ${Object.keys(bt).length>1?`<h2>Por tema</h2><div>${Object.entries(bt).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([t,x])=>{const q=Math.round(100*x.ok/x.n);return `<div class="tp"><span class="tpn">${t}</span><span class="tpb"><i style="width:${q}%;background:${q<60?'var(--red)':q<80?'var(--amber)':'var(--green)'}"></i></span><span class="tpv">${x.ok}/${x.n}</span></div>`}).join('')}</div>`:''}
    ${s.mode==='exam'?`<h2>Corrección</h2>${s.log.map((l,k)=>`<div class="rvi ${l.ok?'ok':'ko'}" style="cursor:default;display:block"><b>${k+1}. ${esc(l.it.type==='chain'?l.it.title:l.it.q)}</b>${l.it.type==='chain'?`<ol class="chain">${l.it.steps.map(st=>`<li>${esc(st.q)} <b>→ ${st.type==='opt'?esc(st.o[st.a]):fmt(st.ans,3)+' '+(st.unit||'')}</b><br><small>${esc(st.e)}</small></li>`).join('')}</ol>`:`<p style="margin:6px 0">Tu respuesta: ${esc(l.given)}${l.ok?'':' · Correcta: '+l.correct}${l.dud?' · dudabas':''}</p><p style="margin:6px 0">${esc(l.it.e)}</p><span class="ref">${esc(l.it.r)}</span>`}</div>`).join('')}`
    :(s.wrong.length?`<h2>Para repasar</h2><ul class="fail-list">${s.wrong.map(w=>`<li>${esc(w.type==='chain'?w.title:w.q)}<br><span class="ref">${esc(w.r||'')}</span></li>`).join('')}</ul>`:'')}
-   <div class="nav"><button class="btn sec" id="h">Inicio</button>${s.wrong.length?'<button class="btn" id="rt">Repetir las falladas</button>':''}</div></div>`;
-  document.getElementById('h').onclick=home;
+   <div class="nav">${s.type==='lec'?`<button class="btn sec" id="h">${p>=80?'Lecciones':'Volver a la lección'}</button>${p>=80&&s.lec<LEC.length-1?'<button class="btn" id="ln">Siguiente lección</button>':p<80?'<button class="btn" id="la">Repetir el test</button>':''}`:`<button class="btn sec" id="h">Terminar</button>${s.wrong.length?'<button class="btn" id="rt">Repetir las falladas</button>':''}`}</div></div>`;
+  document.getElementById('h').onclick=()=>s.type==='lec'&&p<80?lecView(s.lec):home();
+  bind({'ln':()=>lecView(s.lec+1),'la':()=>start('lec',{items:lecItems(LEC[s.lec]),lec:s.lec})});
   const rt=document.getElementById('rt');if(rt)rt.onclick=()=>start('retry',{items:s.wrong.map(w=>w.theory?teoItem(Q.find(q=>q.id===w.id)||w):w),mode:s.mode});
   window.scrollTo(0,0);
 }
@@ -1046,15 +1085,15 @@ function csave(){try{localStorage.setItem(CKEY,JSON.stringify(cst))}catch(e){}sa
 const KCOL={'Exigencia':'var(--green)','Comentario':'var(--si5)','Interpretación':'var(--amber)','Depende':'var(--amber)','Buena práctica':'var(--muted)'};
 
 const LV={1:['Nivel 1 · Una decisión','Por qué hay una puerta, un vestíbulo o una resistencia concreta.'],2:['Nivel 2 · Planta completa','Varias decisiones encadenadas en una planta: sectores, riesgo especial, salidas, discapacidad y PCI.'],3:['Nivel 3 · Edificio completo','Todo el método aplicado a un edificio real, de la sectorización a SI 5.']};
-function casesList(){
-  app.innerHTML=`<h2>Cuaderno de casos</h2>
+function casesList(){const op=[1,2,3].find(l=>casesDone(l)<casesOf(l))||1;
+  app.innerHTML=`<h2 style="margin-top:4px">Casos prácticos</h2>
   <p class="lead">Razona tú primero, usa las pistas si te atascas y compara con la solución. Completar sin pistas cuenta para los logros.</p>
-  ${[1,2,3].map(l=>{const d=casesDone(l),n=casesOf(l);return `<section class="lvl"><div class="lvh"><div><b>${LV[l][0]}</b><small>${LV[l][1]}</small></div><span class="lvc">${d}/${n}</span></div>
-   <div class="bar"><i style="width:${100*d/n}%"></i></div>
-   <div class="clist">${CASES.map((c,i)=>c.lvl!==l?'':`<button class="citem" data-c="${i}"><span class="cn">${l}.${CASES.filter((x,j)=>x.lvl===l&&j<=i).length}</span><span class="ct"><b>${esc(c.title)}</b><small>${esc(c.tema)}</small></span><span class="cd">${cst.done[c.id]?((cst.hint||{})[c.id]?'✓ Hecho':'✓ Sin pistas'):''}</span></button>`).join('')}</div></section>`}).join('')}
-  <div class="nav">${curTab==='casos'?'<span></span>':'<button class="btn sec" id="h">Volver</button>'}<button class="btn sec" id="achb">Logros</button></div>`;
+  ${[1,2,3].map(l=>{const d=casesDone(l),n=casesOf(l);return `<details class="lvl" ${l===op?'open':''}><summary><div class="lvh"><div><b>${LV[l][0]}</b><small>${LV[l][1]}</small></div><span class="lvc">${d}/${n}</span></div>
+   <div class="bar"><i style="width:${100*d/n}%"></i></div></summary>
+   <div class="clist">${CASES.map((c,i)=>c.lvl!==l?'':`<button class="citem" data-c="${i}"><span class="cn">${l}.${CASES.filter((x,j)=>x.lvl===l&&j<=i).length}</span><span class="ct"><b>${esc(c.title)}</b><small>${esc(c.tema)}</small></span><span class="cd">${cst.done[c.id]?((cst.hint||{})[c.id]?'✓ Hecho':'✓ Sin pistas'):''}</span></button>`).join('')}</div></details>`}).join('')}
+`;
   app.querySelectorAll('.citem').forEach(b=>b.onclick=()=>caseView(+b.dataset.c));
-  const hb=document.getElementById('h');if(hb)hb.onclick=home;updChrome();document.getElementById('achb').onclick=achView;window.scrollTo(0,0);
+  updChrome();window.scrollTo(0,0);
 }
 function caseView(i){
   const c=CASES[i];let hint=0;
@@ -1163,41 +1202,49 @@ CASES.push(
 );
 
 /* ---------- Logros ---------- */
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>ymd(new Date());
 function markDay(){store.days=store.days||[];const d=today();if(!store.days.includes(d))store.days.push(d)}
 const casesDone=l=>CASES.filter(c=>(!l||c.lvl===l)&&cst.done[c.id]).length;
 const casesOf=l=>CASES.filter(c=>c.lvl===l).length;
+const ACHG={p:'Preguntas',c:'Constancia',t:'Teoría',b:'Especialidades',k:'Casos y planos'};
+const nk=o=>Object.keys(o||{}).length,bh=b=>(store.blockHits||{})[b]||0;
+/* p() devuelve [llevas, hacen falta]: el logro, su texto y su barra salen del mismo dato. */
 const ACH=[
- {id:'first',ic:'1',t:'Primera respuesta',d:'Responde tu primera pregunta.',ok:()=>store.total>=1},
- {id:'r50',ic:'50',t:'Calentando motores',d:'50 preguntas respondidas.',ok:()=>store.total>=50},
- {id:'r200',ic:'200',t:'Rodaje',d:'200 preguntas respondidas.',ok:()=>store.total>=200},
- {id:'r500',ic:'500',t:'Veterano de la norma',d:'500 preguntas respondidas.',ok:()=>store.total>=500},
- {id:'st10',ic:'×10',t:'Buena racha',d:'10 aciertos seguidos.',ok:()=>(store.best||0)>=10},
- {id:'st25',ic:'×25',t:'Imparable',d:'25 aciertos seguidos.',ok:()=>(store.best||0)>=25},
- {id:'perfect',ic:'★',t:'Pleno',d:'Termina un examen de 10 o más preguntas sin fallos.',ok:()=>!!store.perfect},
- {id:'calc20',ic:'Σ',t:'Calculista',d:'20 cálculos acertados.',ok:()=>(store.calcHits||0)>=20},
- {id:'calc100',ic:'∫',t:'Regla de cálculo',d:'100 cálculos acertados.',ok:()=>(store.calcHits||0)>=100},
- ...Object.keys(BLOCKS).map(b=>({id:'b'+b,ic:b.replace('SI',''),t:'Especialista '+b.replace('SI','SI '),d:'25 aciertos en el bloque '+b.replace('SI','SI ')+' ('+BLOCKS[b].name+').',ok:()=>((store.blockHits||{})[b]||0)>=25})),
- {id:'allb',ic:'⬢',t:'Visión de conjunto',d:'Especialista en los cinco bloques.',ok:()=>Object.keys(BLOCKS).every(b=>((store.blockHits||{})[b]||0)>=25)},
- {id:'clean',ic:'✓',t:'Memoria a largo plazo',d:'Saca 10 preguntas del repaso programado (4 aciertos espaciados cada una).',ok:()=>(store.cleared||0)>=10},
- {id:'rev1',ic:'⚑',t:'Ojo de revisor',d:'Una revisión sin errores ni falsas alarmas.',ok:()=>Object.keys(store.revOk||{}).length+(store.revGen||0)>=1},
- {id:'revall',ic:'⚑⚑',t:'Revisor de planos',d:'Todas las revisiones sin errores.',ok:()=>Object.keys(store.revOk||{}).length>=REV.length},
- {id:'sec1',ic:'▦',t:'Sectorizador',d:'Un ejercicio de «Sectoriza tú» sin fallos.',ok:()=>Object.keys(store.secOk||{}).length+(store.secGen||0)>=1},
- {id:'gen10',ic:'⚄',t:'Sin repetir',d:'10 propuestas o ejercicios aleatorios sin fallos.',ok:()=>(store.revGen||0)+(store.secGen||0)>=10},
- {id:'weak',ic:'↗',t:'Atacando lo flojo',d:'Ningún tema por debajo del 60 % (con 10+ respuestas en cada uno).',ok:()=>TOPICS.every(t=>{const x=(store.top||{})[t];return x&&x.n>=10&&x.ok/x.n>=0.6})},
- {id:'duda',ic:'?',t:'Espíritu crítico',d:'Marca tu primera duda con «Esto no me cuadra».',ok:()=>(store.dudas||[]).length>0||!!store.dudaHecha},
- {id:'sim',ic:'⏱',t:'Simulacro aprobado',d:'70 % o más en el simulacro de 20 minutos.',ok:()=>!!store.simOk},
- {id:'simtop',ic:'⏱★',t:'Con nota',d:'90 % o más en el simulacro.',ok:()=>!!store.simTop},
- {id:'um',ic:'↕',t:'Explorador de umbrales',d:'Usa «¿Qué cambia si…?».',ok:()=>!!store.umUsed},
- {id:'d3',ic:'3d',t:'Constancia',d:'Practica 3 días distintos.',ok:()=>(store.days||[]).length>=3},
- {id:'d7',ic:'7d',t:'Semana técnica',d:'Practica 7 días distintos.',ok:()=>(store.days||[]).length>=7},
- {id:'d20',ic:'20d',t:'Hábito de oficina técnica',d:'Practica 20 días distintos.',ok:()=>(store.days||[]).length>=20},
- {id:'c1',ic:'I',t:'Primer caso',d:'Completa tu primer caso práctico.',ok:()=>casesDone()>=1},
- {id:'l1',ic:'N1',t:'Una decisión cada vez',d:'Completa todos los casos de nivel 1.',ok:()=>casesDone(1)===casesOf(1)},
- {id:'l2',ic:'N2',t:'Planta resuelta',d:'Completa todos los casos de nivel 2.',ok:()=>casesDone(2)===casesOf(2)},
- {id:'l3',ic:'N3',t:'Edificio entero',d:'Completa todos los casos de nivel 3.',ok:()=>casesDone(3)===casesOf(3)},
- {id:'nh5',ic:'✎',t:'Sin chuleta',d:'Completa 5 casos sin abrir ninguna pista.',ok:()=>CASES.filter(c=>cst.done[c.id]&&!(cst.hint||{})[c.id]).length>=5},
- {id:'all',ic:'∞',t:'Cuaderno terminado',d:'Completa todos los casos.',ok:()=>casesDone()===CASES.length}
+ {id:'first',g:'p',ic:'1',t:'Primera respuesta',d:'Responde tu primera pregunta.',p:()=>[store.total,1]},
+ {id:'r50',g:'p',ic:'50',t:'Calentando motores',d:'Responde 50 preguntas.',p:()=>[store.total,50]},
+ {id:'r200',g:'p',ic:'200',t:'Rodaje',d:'Responde 200 preguntas.',p:()=>[store.total,200]},
+ {id:'r500',g:'p',ic:'500',t:'Veterano de la norma',d:'Responde 500 preguntas.',p:()=>[store.total,500]},
+ {id:'st10',g:'p',ic:'×10',t:'Buena racha',d:'Acierta 10 seguidas.',p:()=>[store.best||0,10]},
+ {id:'st25',g:'p',ic:'×25',t:'Imparable',d:'Acierta 25 seguidas.',p:()=>[store.best||0,25]},
+ {id:'perfect',g:'p',ic:'★',t:'Pleno',d:'Termina sin fallos un examen de 10 o más preguntas. No valen los tests de lección ni repetir falladas.',p:()=>[store.perfect?1:0,1]},
+ {id:'calc20',g:'p',ic:'Σ',t:'Calculista',d:'Acierta 20 cálculos.',p:()=>[store.calcHits||0,20]},
+ {id:'calc100',g:'p',ic:'∫',t:'Regla de cálculo',d:'Acierta 100 cálculos.',p:()=>[store.calcHits||0,100]},
+ {id:'sim',g:'p',ic:'⏱',t:'Simulacro aprobado',d:'Saca un 70 % o más en el simulacro.',p:()=>[store.simOk?1:0,1]},
+ {id:'simtop',g:'p',ic:'⏱★',t:'Con nota',d:'Saca un 90 % o más en el simulacro.',p:()=>[store.simTop?1:0,1]},
+ {id:'d3',g:'c',ic:'3d',t:'Constancia',d:'Practica 3 días distintos.',p:()=>[(store.days||[]).length,3]},
+ {id:'d7',g:'c',ic:'7d',t:'Semana técnica',d:'Practica 7 días distintos.',p:()=>[(store.days||[]).length,7]},
+ {id:'d20',g:'c',ic:'20d',t:'Hábito de oficina técnica',d:'Practica 20 días distintos.',p:()=>[(store.days||[]).length,20]},
+ {id:'clean',g:'c',ic:'✓',t:'Memoria a largo plazo',d:'Saca 10 preguntas del repaso: cada una, acertada 4 veces en las fechas en que toca.',p:()=>[store.cleared||0,10]},
+ {id:'duda',g:'c',ic:'?',t:'Espíritu crítico',d:'Marca una duda con «Esto no me cuadra».',p:()=>[(store.dudas||[]).length||store.dudaHecha?1:0,1]},
+ {id:'lec1',g:'t',ic:'T1',t:'Primera lección',d:'Completa una lección de teoría: 80 % en su test.',p:()=>[lecN(),1]},
+ {id:'lec8',g:'t',ic:'T8',t:'Media norma',d:'Completa 8 lecciones.',p:()=>[lecN(),8]},
+ {id:'lecall',g:'t',ic:'T★',t:'Norma leída',d:'Completa todas las lecciones.',p:()=>[lecN(),LEC.length]},
+ {id:'um',g:'t',ic:'↕',t:'Explorador de umbrales',d:'Cambia un dato en «¿Qué cambia si…?».',p:()=>[store.umUsed?1:0,1]},
+ ...['SI1','SI2','SI3','SI4','SI5'].map(b=>({id:'b'+b,g:'b',ic:b.replace('SI',''),t:'Especialista '+b.replace('SI','SI '),d:'25 aciertos en '+b.replace('SI','SI ')+' ('+BLOCKS[b].name+').',p:()=>[bh(b),25]})),
+ {id:'bRI',g:'b',ic:'RI',t:'Especialista RIPCI',d:'25 aciertos en RIPCI.',p:()=>[bh('RI'),25]},
+ {id:'allb',g:'b',ic:'⬢',t:'Visión de conjunto',d:'Especialista en los seis bloques.',p:()=>[Object.keys(BLOCKS).filter(b=>bh(b)>=25).length,6]},
+ {id:'weak',g:'b',ic:'↗',t:'Sin puntos flojos',d:'Un 60 % o más en todos los temas, con al menos 10 respuestas en cada uno.',p:()=>[TOPICS.filter(t=>{const x=(store.top||{})[t];return x&&x.n>=10&&x.ok/x.n>=0.6}).length,TOPICS.length]},
+ {id:'c1',g:'k',ic:'I',t:'Primer caso',d:'Completa un caso práctico.',p:()=>[casesDone(),1]},
+ {id:'l1',g:'k',ic:'N1',t:'Una decisión cada vez',d:'Completa los casos de nivel 1.',p:()=>[casesDone(1),casesOf(1)]},
+ {id:'l2',g:'k',ic:'N2',t:'Planta resuelta',d:'Completa los casos de nivel 2.',p:()=>[casesDone(2),casesOf(2)]},
+ {id:'l3',g:'k',ic:'N3',t:'Edificio entero',d:'Completa los casos de nivel 3.',p:()=>[casesDone(3),casesOf(3)]},
+ {id:'all',g:'k',ic:'∞',t:'Cuaderno terminado',d:'Completa todos los casos.',p:()=>[casesDone(),CASES.length]},
+ {id:'nh5',g:'k',ic:'✎',t:'Sin chuleta',d:'Completa 5 casos sin abrir pistas.',p:()=>[CASES.filter(c=>cst.done[c.id]&&!(cst.hint||{})[c.id]).length,5]},
+ {id:'sec1',g:'k',ic:'▦',t:'Sectorizador',d:'Un ejercicio de «Sectoriza tú» sin fallos.',p:()=>[nk(store.secOk)+(store.secGen||0),1]},
+ {id:'rev1',g:'k',ic:'⚑',t:'Ojo de revisor',d:'Una revisión sin errores ni falsas alarmas.',p:()=>[nk(store.revOk)+(store.revGen||0),1]},
+ {id:'pci1',g:'k',ic:'⚑',t:'Ojo de instalador',d:'Una revisión de PCI sin errores ni falsas alarmas.',p:()=>[store.pciOk||0,1]},
+ {id:'revall',g:'k',ic:'⚑⚑',t:'Revisor de planos',d:'Las 4 revisiones fijas (R1 a R4), sin errores.',p:()=>[nk(store.revOk),REV.length]},
+ {id:'gen10',g:'k',ic:'⚄',t:'Sin repetir',d:'10 revisiones o sectorizaciones aleatorias sin fallos.',p:()=>[(store.revGen||0)+(store.secGen||0),10]}
 ];
 const RANKS=[[0,'Becario'],[3,'Delineante'],[8,'Proyectista'],[15,'Jefe de proyecto'],[22,'Ingeniero firmante'],[30,'Revisor de bomberos']];
 function ladder(){const n=rank().n,cur=RANKS.reduce((k,x,i)=>n>=x[0]?i:k,0);
@@ -1207,7 +1254,7 @@ function ladder(){const n=rank().n,cur=RANKS.reduce((k,x,i)=>n>=x[0]?i:k,0);
 function rank(){const n=Object.keys(store.ach||{}).length;let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x});const nx=RANKS.find(x=>x[0]>n);return {name:r[1],n,next:nx}}
 function checkAch(){
   store.ach=store.ach||{};const got=[],r0=rank().name;
-  ACH.forEach(a=>{if(!store.ach[a.id]&&a.ok()){store.ach[a.id]=today();got.push(a)}});
+  ACH.forEach(a=>{const [x,y]=a.p();if(!store.ach[a.id]&&x>=y){store.ach[a.id]=today();got.push(a)}});
   if(got.length){save();got.forEach((a,k)=>setTimeout(()=>toast(a),k*2700));
     const r1=rank();if(r1.name!==r0){updChrome();setTimeout(()=>toast({ic:'★',t:r1.name},'Has subido de rango'),got.length*2700)}}
 }
@@ -1219,11 +1266,13 @@ function toast(a,cap){
 }
 function achView(){
   const r=rank();store.ach=store.ach||{};
+  const card=a=>{const on=store.ach[a.id],[x,y]=a.p(),v=Math.min(x,y);return `<div class="ach ${on?'':'off'}"><span class="bdg ${on?'on':''}">${esc(a.ic)}</span><span class="acx"><b>${esc(a.t)}</b><small>${esc(a.d)}${on?' · '+on.split('-').reverse().join('/'):''}</small>${!on&&y>1?`<span class="acp"><span class="bar"><i style="width:${Math.round(100*v/y)}%"></i></span><small>${v}/${y}</small></span>`:''}</span></div>`};
+  const near=ACH.filter(a=>!store.ach[a.id]).map(a=>{const [x,y]=a.p();return {a,f:x/y}}).filter(z=>z.f>0).sort((m,n)=>n.f-m.f).slice(0,3).map(z=>z.a);
   app.innerHTML=`<h2>Rangos y logros</h2>
   <div class="card rk"><div><small>Rango actual</small><b>${r.name}</b></div><div class="rkn">${r.n}/${ACH.length}</div></div>
   <h2>Rangos</h2><div class="card">${ladder()}</div>
-  <h2>Todos los logros</h2>
-  <div class="achs">${ACH.map(a=>{const on=store.ach[a.id];return `<div class="ach ${on?'':'off'}"><span class="bdg ${on?'on':''}">${esc(a.ic)}</span><span><b>${esc(a.t)}</b><small>${esc(a.d)}${on?' · '+on.split('-').reverse().join('/'):''}</small></span></div>`}).join('')}</div>
+  ${near.length?`<h2>Los que tienes más cerca</h2><div class="achs">${near.map(card).join('')}</div>`:''}
+  ${Object.entries(ACHG).map(([g,t])=>{const L=ACH.filter(a=>a.g===g);return `<h2>${t} <small class="gc">${L.filter(a=>store.ach[a.id]).length}/${L.length}</small></h2><div class="achs">${L.map(card).join('')}</div>`}).join('')}
   <div class="nav"><button class="btn sec" id="h">Volver</button></div>`;
   document.getElementById('h').onclick=home;window.scrollTo(0,0);
 }
@@ -1281,7 +1330,7 @@ const REV=[
  {t:'Sistema de detección y alarma.',bad:false,e:'Correcto: obligatorio por superar 500 m².',r:'SI 4-1, Tabla 1.1'}]}
 ];
 function revList(){
-  app.innerHTML=`<h2>Modo revisor</h2><p class="lead">Te paso una propuesta como si fuera un plano de arquitectura. Marca los puntos que no cumplen.</p>
+  app.innerHTML=`<h2>Revisor de planos</h2><p class="lead">Te paso una propuesta como si fuera un plano de arquitectura. Marca los puntos que no cumplen.</p>
   <div class="modes" style="margin-bottom:12px"><button class="btn" id="rgen">Propuesta aleatoria</button></div>
   <div class="clist">${REV.map((r,i)=>`<button class="citem" data-r="${i}"><span class="cn">R${i+1}</span><span class="ct"><b>${esc(r.title)}</b><small>${r.items.length} puntos a revisar</small></span><span class="cd">${(store.revOk||{})[r.id]?'✓ Sin errores':''}</span></button>`).join('')}</div>
   <div class="nav"><button class="btn sec" id="h">Volver</button></div>`;
@@ -1461,6 +1510,22 @@ function simStart(){
 const TOPICS=['Sectores','Puertas y vestíbulos','Riesgo especial','Fachadas y cubiertas','Ocupación','Recorridos y salidas','Anchuras y puertas','Escaleras','Control de humo','Dotación PCI','Discapacidad','Bomberos'];
 const TOPQ={};[[['t1','t2','t3','t4','t5','t6','t12','t13','t14'],'Sectores'],[['t7','t41'],'Puertas y vestíbulos'],[['t8','t9','t10','t11'],'Riesgo especial'],[['t15','t16','t17','t18','t19'],'Fachadas y cubiertas'],[['t20','t21','t22'],'Ocupación'],[['t23','t24','t25','t26','t27','t31','t37','t43'],'Recorridos y salidas'],[['t28','t29','t30','t38'],'Anchuras y puertas'],[['t32','t33','t34','t35','t36','t42'],'Escaleras'],[['t39','t40'],'Control de humo'],[['t44','t45','t46','t47','t48','t49','t50','t51','t52','t53','t54','t55'],'Dotación PCI'],[['t56','t57','t58','t59','t60'],'Bomberos']].forEach(([ids,t])=>ids.forEach(id=>TOPQ[id]=t));
 Q.forEach(q=>q.t=TOPQ[q.id]);
+/* ---- Discapacidad, pasos de instalaciones, puertas y señales (DB SI, 4 de marzo de 2025) ---- */
+[
+{id:'t61',b:'SI3',t:'Discapacidad',q:'Oficinas con plantas sin salida de edificio accesible. ¿Desde qué altura de evacuación se exige zona de refugio o paso accesible a otro sector?',o:['Más de 10 m','Más de 14 m','Más de 24 m','Más de 28 m'],a:1,e:'Más de 14 m en Residencial Público, Administrativo y Docente. En Comercial y Pública Concurrencia, más de 10 m. En Residencial Vivienda, más de 28 m.',r:'SI 3-9.1'},
+{id:'t62',b:'SI3',t:'Discapacidad',q:'Planta de oficinas de 120 ocupantes que necesita zona de refugio. ¿Cuántas plazas para usuario de silla de ruedas?',o:['1','2','4','12'],a:1,e:'Una por cada 100 ocupantes o fracción: 120 ocupantes son 2 plazas. Además, una para otra movilidad reducida por cada 33 ocupantes o fracción (4), salvo en Residencial Vivienda.',r:'SI 3-9.1'},
+{id:'t63',b:'SI3',t:'Discapacidad',q:'¿Desde qué superficie de planta se exige zona de refugio o paso a otro sector en un aparcamiento sin salida de edificio accesible en esa planta?',o:['500 m²','1.000 m²','1.500 m²','2.500 m²'],a:2,e:'En plantas de uso Aparcamiento cuya superficie exceda de 1.500 m².',r:'SI 3-9.1'},
+{id:'t64',b:'SI3',t:'Discapacidad',q:'Dimensiones de una plaza de refugio para usuario de silla de ruedas:',o:['0,80 × 0,60 m','1,00 × 1,00 m','1,20 × 0,80 m','1,50 × 1,50 m'],a:2,e:'1,20 × 0,80 m para silla de ruedas y 0,80 × 0,60 m para otra movilidad reducida. Junto a la zona, un círculo libre de 1,50 m de diámetro, que puede invadir una de las plazas.',r:'Anejo SI A, Zona de refugio'},
+{id:'t65',b:'SI3',t:'Discapacidad',q:'¿Dónde puede situarse una zona de refugio?',o:['En cualquier pasillo de la planta','En rellanos de escaleras protegidas, vestíbulos de escaleras especialmente protegidas o pasillos protegidos','Dentro de un aseo accesible','En el vestíbulo de un local de riesgo especial'],a:1,e:'En rellanos de escaleras protegidas o especialmente protegidas, en los vestíbulos de independencia de estas últimas o en un pasillo protegido, sin invadir la anchura libre de paso.',r:'Anejo SI A, Zona de refugio'},
+{id:'t66',b:'SI1',t:'Sectores',q:'Una tubería atraviesa una pared entre sectores. ¿Cuándo no hace falta mantener la resistencia al fuego en el paso?',o:['Si la tubería es metálica','Si la sección de paso no excede de 50 cm²','Si va por falso techo','Si la sección de paso no excede de 200 cm²'],a:1,e:'Se excluyen las penetraciones cuya sección de paso no exceda de 50 cm². En el resto hay que obturar el paso o usar elementos pasantes con la misma resistencia.',r:'SI 1-3.2'},
+{id:'t67',b:'SI1',t:'Sectores',q:'Reacción al fuego de los revestimientos de paredes y techos en una escalera protegida:',o:['C-s2,d0','B-s1,d0','B-s3,d0','A1'],a:1,e:'Pasillos y escaleras protegidos: B-s1,d0 en techos y paredes y CFL-s1 en suelos. En zonas ocupables, C-s2,d0 y EFL.',r:'SI 1-4, Tabla 4.1'},
+{id:'t68',b:'SI1',t:'Sectores',q:'Un conducto de climatización cruza de un sector a otro a través de una pared EI 120. ¿Qué solución es válida?',o:['Conducto de chapa con junta estanca','Compuerta cortafuegos EI 120 en el paso o conducto EI 120','Rejilla intumescente de 60 minutos','Compuerta EI 60, la mitad que la pared'],a:1,e:'El paso debe conservar al menos la resistencia del elemento atravesado: compuerta automática EI t o conducto EI t, con t igual al de la pared. La regla de la mitad es para puertas, no para pasos de instalaciones.',r:'SI 1-3.2'},
+{id:'t69',b:'SI3',t:'Anchuras y puertas',q:'¿Dónde no es obligatoria la señal «SALIDA» en las salidas de recinto, planta o edificio?',o:['En oficinas','En edificios de uso Residencial Vivienda','En aparcamientos','En hoteles'],a:1,e:'Se exceptúan los edificios de Residencial Vivienda y, en otros usos, los recintos de hasta 50 m² con la salida fácilmente visible desde todo punto y ocupantes familiarizados con el edificio.',r:'SI 3-7.1 a)'},
+{id:'t70',b:'SI3',t:'Anchuras y puertas',q:'Salida de un local de copas previsto para 150 personas. ¿Qué dispositivo de apertura se considera que cumple?',o:['Manilla con llave','Barra horizontal de empuje o deslizamiento (UNE-EN 1125)','Pomo giratorio','Manilla o pulsador UNE-EN 179'],a:1,e:'Los ocupantes en su mayoría no conocen la puerta, y además abre en el sentido de la evacuación por pasar más de 100 personas: barra horizontal UNE-EN 1125. La UNE-EN 179 es para puertas usadas por gente familiarizada con ellas.',r:'SI 3-6.2'},
+{id:'t71',b:'SI3',t:'Control de humo',q:'Clasificación de los ventiladores de extracción de un aparcamiento con ventilación mecánica válida como control de humo:',o:['F400 90','F300 60','F200 120','No se exige'],a:1,e:'Los ventiladores, incluidos los de impulsión para vencer pérdidas de carga o regular el flujo, F300 60. La F400 90 es la de los extractores de cocinas clasificadas como riesgo especial.',r:'SI 3-8.2 b)'},
+{id:'t72',b:'SI3',t:'Control de humo',q:'Un conducto de extracción de humos del aparcamiento atraviesa un elemento separador de sectores. ¿Qué clasificación necesita?',o:['E300 60','EI 60','EI 30','F300 60'],a:1,e:'E300 60 si transcurre por un único sector de incendio y EI 60 si atraviesa elementos separadores de sectores.',r:'SI 3-8.2 c)'},
+{id:'t73',b:'SI1',t:'Riesgo especial',q:'El conducto de extracción de una cocina clasificada como riesgo especial atraviesa una pared entre sectores. ¿Se puede poner una compuerta cortafuegos en él?',o:['Sí, EI 120','No: el paso se resuelve con conducto resistente al fuego','Sí, si es motorizada','Solo si la cocina no supera 50 kW'],a:1,e:'No deben existir compuertas cortafuegos en el interior de estos conductos. El paso se resuelve con elementos pasantes que aporten la resistencia del elemento atravesado.',r:'SI 1-2, Tabla 2.1, nota (3)'}
+].forEach(q=>Q.push(q));
 const TOPG={ocupacion:'Ocupación',puerta:'Anchuras y puertas',pasillo:'Anchuras y puertas',escaleraNP:'Anchuras y puertas',escaleraP:'Anchuras y puertas',recorrido:'Recorridos y salidas',riesgoEspecial:'Riesgo especial',eiSector:'Sectores',escaleraTipo:'Escaleras',dotacion:'Dotación PCI',sentidoPuerta:'Anchuras y puertas',planoRecorrido:'Recorridos y salidas',fondoSaco:'Recorridos y salidas',fachadaAngulo:'Fachadas y cubiertas',cubiertaFachada:'Fachadas y cubiertas',forjadoFachada:'Fachadas y cubiertas',alturaEvac:'Escaleras',ocupacionPlano:'Ocupación',puertaVestibulo:'Puertas y vestíbulos'};
 function genItem(f){return {...f(),theory:false,t:TOPG[f.name]}}
 function topRec(t,ok){if(!t)return;store.top=store.top||{};const x=store.top[t]=store.top[t]||{n:0,ok:0};x.n++;if(ok)x.ok++}
@@ -1914,8 +1979,7 @@ function genRevPCI(){
 }
 
 sel.add('RI');
-ACH.push({id:'bRI',ic:'RI',t:'Especialista RIPCI',d:'25 aciertos en el bloque RIPCI.',ok:()=>((store.blockHits||{}).RI||0)>=25},
- {id:'pci1',ic:'⚑',t:'Ojo de instalador',d:'Una revisión de PCI sin errores ni falsas alarmas.',ok:()=>(store.pciOk||0)>=1});
+
 
 
 /* ---------- Diálogos propios (sin alert/confirm/prompt) ---------- */
@@ -1935,8 +1999,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelec
 /* ---------- Pestañas ---------- */
 let curTab='inicio';
 const IC={
+ read:'<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  exam:'<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
- book:'<svg viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M16 10h2a1 1 0 0 1 1 1v10M3 21h18M9 7h3M9 11h3M9 15h3"/></svg>',
  calc:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>',
  chain:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
  repeat:'<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
@@ -1961,6 +2027,174 @@ function kpis(){const pct=store.total?Math.round(100*store.hits/store.total):nul
   return `<div class="kpis"><div class="kpi"><strong>${store.total}</strong><span>respondidas</span></div><div class="kpi"><strong>${pct===null?'–':pct+'%'}</strong><span>aciertos</span></div><div class="kpi"><strong>${store.best||0}</strong><span>mejor racha</span></div><div class="kpi"><strong>${(store.days||[]).length}</strong><span>días</span></div></div>`}
 function bind(map){Object.entries(map).forEach(([id,fn])=>{const el=document.getElementById(id);if(el)el.onclick=fn})}
 
+/* =========== TEORÍA =========== */
+/* Las tablas y límites salen del DB SI (4 de marzo de 2025) y del RIPCI. «La idea» y «En proyecto» son explicación y buena práctica, no norma. */
+const lp=t=>`<p>${t}</p>`,lh=t=>`<h3>${t}</h3>`,li=a=>`<p class="lx idea"><b>La idea.</b> ${a}</p>`,lo=a=>`<p class="lx ojo"><b>Ojo.</b> ${a}</p>`,lob=a=>`<p class="lx obra"><b>En proyecto.</b> ${a}</p>`,
+ ll=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,lr=r=>`<span class="ref">${r}</span>`,
+ lt=(h,rows,r)=>`<div class="ltw${h.length>4?' w5':h.length>3?' w4':''}" tabindex="0"><table class="ltb"><thead><tr>${h.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(w=>`<tr>${w.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join('')}</tr>`).join('')}</tbody></table></div>${r?lr(r):''}`,
+ lf=k=>FIG[k]?`<figure class="cte"><img src="${FIG[k].src}" alt="${FIG[k].cap}"><figcaption>DB SI · ${FIG[k].cap}</figcaption></figure>`:'';
+const LEC=[
+{id:'metodo',b:'GEN',t:'Por dónde empezar',d:'El orden de trabajo y cómo leer EI2 60-C5',q:['t42','t3','t6','t7'],g:['alturaEvac'],h:()=>
+ li('El DB SI se contesta en orden. Casi todo cuelga de dos datos: el <b>uso</b> y la <b>altura de evacuación</b>. Si uno está mal, todo lo demás sale mal.')+
+ lh('Orden recomendado')+`<ol><li>Uso principal, establecimientos distintos y usos secundarios.</li><li>Altura de evacuación, descendente y ascendente.</li><li>Sectores de incendio y su superficie.</li><li>Locales de riesgo especial.</li><li>EI de paredes, puertas y vestíbulos.</li><li>Ocupación.</li><li>Número de salidas y recorridos.</li><li>Anchuras de puertas, pasillos y escaleras.</li><li>Protección de las escaleras.</li><li>Humo y evacuación de personas con discapacidad.</li><li>Instalaciones PCI y acceso de bomberos.</li></ol>`+
+ lh('Altura de evacuación')+lp('Es la máxima diferencia de cotas entre un origen de evacuación y la salida de edificio que le corresponde. No cuentan las plantas más altas que solo tengan zonas de ocupación nula, como un casetón de instalaciones.')+lr('Anejo SI A')+
+ lh('Cómo leer las siglas')+lt(['Sigla','Qué significa'],[['R','Aguanta la carga (estructura)'],['E','No deja pasar llamas ni gases calientes'],['I','No deja pasar el calor'],['60','Minutos que lo mantiene'],['C5','Puerta con cierre automático, categoría de uso 5'],['B-s1,d0','Reacción al fuego: clase B, poco humo (s1), sin gotas ardiendo (d0)']])+
+ lo('<b>Resistencia</b> es cuánto aguanta un elemento (EI 90). <b>Reacción</b> es cuánto alimenta el fuego un material (B-s1,d0). Son exigencias distintas y un mismo elemento puede tener que cumplir las dos.')},
+{id:'sectores',b:'SI1',t:'Sectores de incendio',d:'Cuándo hay que sectorizar y hasta qué tamaño',q:['t1','t2','t3','t4','t5','t14'],g:[],h:()=>
+ li('Un sector es una caja que retiene el incendio el tiempo suficiente para evacuar y para que lleguen los bomberos. Por eso se limita su tamaño y se separan los usos con riesgos distintos.')+
+ lh('Superficie máxima por sector')+lt(['Uso','Superficie construida máxima'],[['Residencial Vivienda','2.500 m²'],['Administrativo','2.500 m²'],['Residencial Público','2.500 m²'],['Comercial','2.500 m² en general; 10.000 m² si ocupa un edificio entero con extinción automática y h ≤ 10 m'],['Pública Concurrencia','2.500 m², con excepciones para cines, museos, polideportivos y similares'],['Docente','4.000 m² con más de una planta; con una sola planta no hace falta sectorizar'],['Hospitalario','Plantas de hospitalización: al menos dos sectores de 1.500 m² como máximo; resto, 2.500 m²'],['Aparcamiento','Sector propio si comparte edificio con otros usos']],'SI 1-1, Tabla 1.1')+
+ lp('Con instalación automática de extinción, estas superficies <b>se pueden duplicar</b>. Los locales de riesgo especial, las escaleras y pasillos protegidos y los vestíbulos de independencia no suman en la superficie del sector.')+lr('SI 1-1.1 y 1.2')+
+ lh('¿Qué va siempre en sector aparte?')+ll(['<b>Todo establecimiento.</b> Excepción: en edificios de viviendas, los de uso Docente, Administrativo o Residencial Público de hasta 500 m².','<b>Zona de vivienda</b> dentro de otro uso: siempre.','Zona de alojamiento, Administrativo, Comercial o Docente secundaria, si pasa de 500 m².','Zona de Pública Concurrencia secundaria, si pasa de 500 personas.','<b>Aparcamiento</b> de más de 100 m², y siempre comunicado por vestíbulo de independencia.'])+lr('SI 1-1, Tabla 1.1')+
+ lo('Un local comercial en los bajos de un edificio de viviendas es sector aparte aunque tenga 50 m². La excepción de los 500 m² no incluye el uso Comercial.')+
+ lh('Dentro del sector también hay exigencias')+ll(['Entre viviendas: EI 60.','Habitaciones de hotel: paredes EI 60 y, si el establecimiento pasa de 500 m², puertas EI2 30-C5.'])+lr('SI 1-1, Tabla 1.1')+
+ lh('Ascensores que unen sectores')+lp('En general, en cada acceso, puerta E 30 o vestíbulo con puerta EI2 30-C5. Si comunica con un aparcamiento o con una zona de riesgo especial, ahí el vestíbulo es obligatorio.')+lr('SI 1-1.4')},
+{id:'resistencia',b:'SI1',t:'Paredes y puertas entre sectores',d:'Qué EI poner y cómo sale la de la puerta',q:['t6','t7','t13'],g:['eiSector','puertaVestibulo'],h:()=>
+ li('Cuanto más alto es el edificio, más se tarda en salir y en apagar. Por eso la EI crece con la altura. Bajo rasante siempre es alta, porque el humo y el acceso complican todo.')+
+ lt(['Uso del sector','Bajo rasante','h ≤ 15 m','15 < h ≤ 28 m','h > 28 m'],[['Vivienda, Res. Público, Docente, Administrativo','EI 120','EI 60','EI 90','EI 120'],['Comercial, Púb. Concurrencia, Hospitalario','EI 120 (EI 180 si h > 28 m)','EI 90','EI 120','EI 180'],['Aparcamiento','EI 120','EI 120','EI 120','EI 120'],['Sector de riesgo mínimo','No se admite','EI 120','EI 120','EI 120']],'SI 1-1, Tabla 1.2')+
+ lp('Si el techo separa de una planta superior, tiene que ser <b>REI</b> en vez de EI, porque además sostiene. En aparcamientos robotizados, EI 180.')+
+ lh('La puerta sale de la pared')+ll(['Una sola puerta: la <b>mitad</b> del tiempo de la pared.','Con vestíbulo de independencia y dos puertas: la <b>cuarta parte</b> cada una.','Siempre con cierre automático (C5).'])+
+ lt(['Pared','Una puerta','Con vestíbulo'],[['EI 60','EI2 30-C5','2 × EI2 30-C5 (el mínimo del vestíbulo)'],['EI 90','EI2 45-C5','2 × EI2 30-C5 (el mínimo del vestíbulo)'],['EI 120','EI2 60-C5','2 × EI2 30-C5'],['EI 180','EI2 90-C5','2 × EI2 45-C5']],'SI 1-1, Tabla 1.2 y Anejo SI A')+
+ lo('La <b>h</b> de la tabla es la del <b>edificio</b>, no la de la planta donde está el sector. Un local en planta baja de un edificio de 18 m entra en la columna de 15 a 28 m.')},
+{id:'vestibulo',b:'SI1',t:'Vestíbulo de independencia',d:'Para qué sirve, dónde es obligatorio y cómo se dibuja',q:['t41','t4','t10','t7'],g:['puertaVestibulo'],h:()=>
+ li('Con una sola puerta, al abrirla el humo pasa. Con dos puertas y un espacio en medio, una suele estar cerrada mientras se abre la otra. Eso compra el vestíbulo.')+
+ lh('Dónde se exige')+ll(['Entre un aparcamiento y cualquier otro uso.','En los accesos a locales de riesgo especial <b>medio y alto</b>.','En cada acceso a una escalera <b>especialmente protegida</b>.','En el ascensor, cuando para en un aparcamiento o en una zona de riesgo especial.','Para que el paso a otro sector de la misma planta cuente como salida de planta.','En la comunicación con un sector de riesgo mínimo.'])+lr('Tablas 1.1 y 2.2, SI 1-1.4 y Anejo SI A')+
+ lh('Condiciones')+ll(['Uso exclusivo de circulación. Solo puede comunicar con los recintos que separa, aseos de planta y ascensores.','Paredes EI 120.','Puertas: la cuarta parte de la resistencia del elemento que separa y como mínimo EI 30-C5.','Al menos <b>0,50 m</b> entre las superficies que barren las puertas.','En itinerario accesible, círculo libre de 1,20 m de diámetro (1,50 m si contiene zona de refugio).'])+lr('Anejo SI A, Vestíbulo de independencia')+
+ lo('El vestíbulo de un local de riesgo especial no puede formar parte del recorrido de evacuación de zonas habitables.')+
+ lob('Dibuja las dos puertas abiertas desde el principio. Los 0,50 m entre barridos y el círculo accesible son lo que obliga a agrandarlo cuando ya no hay sitio.')},
+{id:'riesgo',b:'SI1',t:'Locales de riesgo especial',d:'Clasificar bajo, medio o alto, y qué implica',q:['t8','t9','t10','t11','t4'],g:['riesgoEspecial'],h:()=>
+ li('Son cuartos donde es más fácil que empiece un incendio o donde hay mucho que arder. No son sectores: son recintos con condiciones propias dentro de un sector.')+
+ lh('Clasificación de los más habituales')+lt(['Local','Bajo','Medio','Alto'],[['Almacén de residuos (m²)','5 a 15','15 a 30','> 30'],['Trasteros de viviendas (m²)','50 a 100','100 a 500','> 500'],['Sala de calderas (kW útiles)','70 a 200','200 a 600','> 600'],['Cocina (kW instalados)','20 a 30','30 a 50','> 50'],['Lavandería, vestuarios de personal (m²)','20 a 100','100 a 200','> 200'],['Almacén de combustibles, archivo, taller (m³)','100 a 200','200 a 400','> 400'],['Contadores eléctricos y cuadros generales','Siempre','–','–'],['Sala de máquinas de climatización (RITE)','Siempre','–','–'],['Maquinaria de ascensores','Siempre','–','–'],['Grupo electrógeno','Siempre','–','–'],['Aparcamiento de hasta 100 m²','Siempre','–','–']],'SI 1-2, Tabla 2.1')+
+ lp('El extremo superior de cada tramo está incluido: 100 m² de trasteros es riesgo bajo. Por debajo del primer valor no es riesgo especial.')+
+ lh('Qué exige cada nivel')+lt(['Condición','Bajo','Medio','Alto'],[['Estructura','R 90','R 120','R 180'],['Paredes y techos','EI 90','EI 120','EI 180'],['Vestíbulo de independencia','No','Sí','Sí'],['Puertas','EI2 45-C5','2 × EI2 30-C5','2 × EI2 45-C5'],['Recorrido hasta la salida del local','25 m','25 m','25 m']],'SI 1-2, Tabla 2.2')+
+ lp('El recorrido puede aumentarse un 25 % con extinción automática. La resistencia no puede ser menor que la del sector del uso al que sirve el local, salvo la excepción de la nota (2) para locales bajo cubierta.')+
+ lo('Cocinas: solo cuentan los aparatos que pueden provocar ignición, y las freidoras a 1 kW por litro. Fuera de Hospitalario y Residencial Público, si los aparatos tienen extinción automática la cocina deja de ser riesgo especial. Las condiciones del conducto de humos se mantienen.')+
+ lob('Pasar de bajo a medio cuesta un vestíbulo. Antes de cerrar la distribución, mira si te compensa dividir los trasteros o ajustar el cuarto de basuras.')},
+{id:'pasos',b:'SI1',t:'Patinillos, pasos y materiales',d:'Cómo atravesar un sector con instalaciones',q:['t12','t66','t67','t68','t73'],g:[],h:()=>
+ li('Un muro EI 120 con un agujero ya no es EI 120. Cada tubo, bandeja o conducto que lo cruza tiene que devolverle lo que le quita.')+
+ lh('Espacios ocultos')+lp('La compartimentación tiene que continuar por patinillos, cámaras, falsos techos y suelos elevados, salvo que esos espacios estén ya compartimentados con al menos la misma resistencia. En los registros de mantenimiento se admite la mitad.')+lr('SI 1-3.1')+
+ lh('Pasos de instalaciones')+lp('Hay que mantener la resistencia en todo paso, excepto si la sección no supera <b>50 cm²</b>. Dos caminos:')+ll(['<b>Obturar</b> el paso en caso de incendio: compuerta cortafuegos EI t (i↔o) o dispositivo intumescente.','<b>Elemento pasante</b> con la misma resistencia: por ejemplo, conducto EI t (i↔o).'])+lr('SI 1-3.2')+
+ lo('En los conductos de extracción de cocinas clasificadas como riesgo especial no puede haber compuertas cortafuegos: el paso se resuelve con conducto resistente al fuego.')+
+ lh('Reacción al fuego de los revestimientos')+lt(['Zona','Techos y paredes','Suelos'],[['Zonas ocupables','C-s2,d0','EFL'],['Pasillos y escaleras protegidos','B-s1,d0','CFL-s1'],['Aparcamientos y riesgo especial','B-s1,d0','BFL-s1'],['Patinillos, falsos techos y suelos elevados','B-s3,d0','BFL-s2']],'SI 1-4, Tabla 4.1')+
+ lp('Se aplica si el material supera el 5 % de la superficie total de paredes, de techos o de suelos del recinto. Incluye tuberías y conductos vistos; con aislamiento lineal, la clase lleva el subíndice L.')+
+ lob('La compuerta necesita registro accesible en el falso techo. Decide en fase de proyecto dónde cruzas sectores: menos cruces son menos compuertas, menos sellados y menos mantenimiento.')},
+{id:'exterior',b:'SI2',t:'Fachadas, medianeras y cubiertas',d:'Que el fuego no salte por fuera',q:['t15','t16','t17','t18','t19'],g:['fachadaAngulo','cubiertaFachada','forjadoFachada'],h:()=>
+ li('El fuego sale por una ventana y entra por la de al lado o la de arriba. SI 2 pone distancia o resistencia entre los huecos de sectores distintos.')+
+ lh('Medianeras')+lp('Los elementos verticales que separan de otro edificio: al menos EI 120.')+lr('SI 2-1.1')+
+ lh('En horizontal: distancia según el ángulo')+lt(['Ángulo','0°','45°','60°','90°','135°','180°'],[['Distancia (m)','3,00','2,75','2,50','2,00','1,25','0,50']],'SI 2-1.2')+
+ lp('Es la separación mínima entre puntos de fachada que no lleguen a EI 60. 0° son fachadas enfrentadas y 180° es la misma fachada. Los valores intermedios se interpolan. Con un edificio colindante, el 50 % de la distancia hasta la bisectriz.')+lf('f14')+
+ lh('En vertical: franja de 1 m')+lp('Entre sectores, la fachada debe ser EI 60 en una franja de al menos 1 m de altura. Si hay un saliente que frene las llamas, se descuenta su dimensión.')+lr('SI 2-1.3')+lf('f18')+
+ lh('Cubiertas')+ll(['REI 60 en 0,50 m desde el edificio colindante.','REI 60 en 1,00 m sobre el encuentro con el elemento que separa sectores o un local de riesgo alto.','Alternativa: prolongar ese elemento 0,60 m por encima de la cubierta.'])+lr('SI 2-2.1')+
+ lh('Materiales de fachada')+lt(['Altura total de fachada','Sistema de fachada','Aislamiento en cámara ventilada'],[['Hasta 10 m','D-s3,d0','D-s3,d0'],['Hasta 18 m','C-s3,d0','B-s3,d0'],['Hasta 28 m','B-s3,d0','B-s3,d0'],['Más de 28 m','B-s3,d0','A2-s3,d0']],'SI 2-1.4 y 1.5')+
+ lo('En fachadas de hasta 18 m con arranque accesible al público, los primeros 3,5 m deben ser al menos B-s3,d0 (SI 2-1.6).')},
+{id:'ocupacion',b:'SI3',t:'Ocupación',d:'Cuántas personas hay que evacuar',q:['t20','t21','t22'],g:['ocupacion','ocupacionPlano'],h:()=>
+ li('Todo el dimensionado sale de aquí: número de salidas, anchuras y sentido de las puertas. Es superficie <b>útil</b> dividida entre la densidad de la tabla.')+
+ lt(['Zona','m² por persona'],[['Vivienda, por planta','20'],['Hotel, zona de alojamiento','20'],['Oficinas','10'],['Vestíbulos generales y zonas de uso público','2'],['Aulas','1,5'],['Aulas de infantil y salas de lectura','2'],['Tienda en sótano, baja o entreplanta','2'],['Tienda en otras plantas','3'],['Bar o restaurante, público sentado','1,5'],['Bar, público de pie','1'],['Comida rápida','1,2'],['Zona de servicio de bares y restaurantes','10'],['Espectadores sentados sin asiento definido','0,5'],['Espectadores de pie','0,25'],['Gimnasio con aparatos','5'],['Gimnasio sin aparatos','1,5'],['Aseos de planta','3'],['Aparcamiento ligado a un horario (oficinas, comercio)','15'],['Otros aparcamientos','40'],['Archivos y almacenes','40'],['Salas de máquinas, material de limpieza','Ocupación nula']],'SI 3-2, Tabla 2.1')+
+ lp('Con asientos fijos definidos en proyecto, una persona por asiento. Si prevés más gente de la que da la tabla, usa ese número mayor.')+
+ lh('Simultaneidad')+lp('Hay que considerar si las zonas se usan a la vez o alternativamente. Quien está en la sala de reuniones no está en su mesa.')+lr('SI 3-2.2')+
+ lob('Si descuentas ocupación por uso alternativo, déjalo escrito en la memoria con el criterio.')+
+ `<p class="lx ej"><b>Ejemplo.</b> Oficina de 400 m² útiles: 400 / 10 = 40 personas. Sala de restaurante de 120 m² sentados: 120 / 1,5 = 80 personas.</p>`},
+{id:'salidas',b:'SI3',t:'Salidas y recorridos',d:'Cuándo basta una salida y cuánto se puede andar',q:['t23','t24','t25','t26','t27','t43'],g:['recorrido','planoRecorrido','fondoSaco'],h:()=>
+ li('Con una sola salida, si se bloquea no hay plan B. Por eso se admite solo con poca gente y poco recorrido.')+
+ lh('Una sola salida: todas estas condiciones a la vez')+lt(['Condición','En general','Excepciones'],[['Ocupación','100 personas','500 en el conjunto de un edificio de viviendas; 50 si hay que subir más de 2 m; 50 alumnos en infantil, primaria o secundaria'],['Recorrido','25 m','35 m en Aparcamiento; 50 m con salida directa a espacio exterior seguro y hasta 25 personas, o al aire libre con riesgo irrelevante'],['Altura descendente','28 m','Residencial Público: segunda planta sobre la de salida'],['Altura ascendente','10 m','–']],'SI 3-3, Tabla 3.1')+
+ lp('No se admite salida única en plantas de hospitalización o tratamiento intensivo.')+
+ lh('Más de una salida')+lt(['Recorrido','Máximo'],[['Hasta alguna salida, en general','50 m'],['Zonas donde se duerme, hospitalización, infantil y primaria','35 m'],['Al aire libre con riesgo irrelevante','75 m'],['Hasta el punto con dos alternativas','Lo que se admite con una sola salida (15 m en hospitalización)']],'SI 3-3, Tabla 3.1')+
+ lp('Con extinción automática, los recorridos aumentan un 25 %.')+
+ lh('Desde dónde y hasta dónde se mide')+ll(['<b>Origen de evacuación:</b> todo punto ocupable, salvo el interior de las viviendas y los recintos de hasta 50 m² con densidad de hasta 1 persona cada 5 m² (un despacho, una habitación de hotel).','<b>Salida de planta:</b> la puerta de una escalera o pasillo protegidos o del vestíbulo de una especialmente protegida, el arranque de una escalera compartimentada, el paso a otro sector por vestíbulo (con condiciones) o una salida de edificio.','<b>Recorridos alternativos:</b> si forman más de 45° entre sí o están separados por elementos EI 30.'])+lr('Anejo SI A')+
+ lo('Los recorridos de zonas habitables no pueden cruzar locales de riesgo especial. Y solo pueden pasar por un aparcamiento si es un recorrido alternativo a otro que no pasa por él.')},
+{id:'anchuras',b:'SI3',t:'Anchuras',d:'Puertas, pasillos y escaleras',q:['t28','t29','t30','t31'],g:['puerta','pasillo','escaleraNP','escaleraP'],h:()=>
+ li('Cada elemento debe dejar pasar a la gente que le toca. Primero repartes personas y luego calculas anchuras.')+
+ lh('Reparto: hipótesis de bloqueo')+lp('Si debe haber más de una salida, se supone inutilizada la peor y se reparte a todos entre las demás. Las escaleras protegidas, especialmente protegidas o compartimentadas como sector no hace falta darlas por inutilizadas.')+lr('SI 3-4.1')+
+ lh('Fórmulas')+lt(['Elemento','Dimensionado'],[['Puertas y pasos','A ≥ P/200, mínimo 0,80 m. Hoja entre 0,60 y 1,23 m'],['Pasillos y rampas','A ≥ P/200, mínimo 1,00 m (0,80 m para 10 usuarios habituales como máximo)'],['Escalera no protegida, bajando','A ≥ P/160'],['Escalera no protegida, subiendo','A ≥ P/(160 − 10h)'],['Escalera protegida','E ≤ 3S + 160·AS'],['Pasillo protegido','P ≤ 3S + 200·A']],'SI 3-4.2, Tabla 4.1')+
+ lp('S es la superficie útil del recinto en el conjunto de plantas y AS la anchura en el desembarco. La anchura mínima de las escaleras la fija el DB SUA 1-4.2.2. En Hospitalario las anchuras son mayores: 1,05 m en puertas y 2,20 m en pasillos.')+
+ `<p class="lx ej"><b>Ejemplo.</b> 240 personas y dos salidas. Con una bloqueada, la otra debe admitir a las 240: 240 / 200 = 1,20 m. Cada puerta necesita 1,20 m, no 0,60 m.</p>`+
+ lo('La puerta de salida del recinto de una escalera protegida a la planta de salida debe tener al menos el 80 % de la anchura de cálculo de la escalera.')+
+ lp('En la planta donde desembarca la escalera hay que sumar su gente a la de la planta: 160·A personas, o las que realmente la usan si son menos.')+lr('SI 3-4.1.3')},
+{id:'escaleras',b:'SI3',t:'Protección de escaleras',d:'No protegida, protegida o especialmente protegida',q:['t32','t33','t34','t35','t36','t37'],g:['escaleraTipo','alturaEvac'],h:()=>
+ li('Cuanto más tiempo pasa la gente dentro de la escalera, más protegida tiene que estar del fuego y del humo.')+
+ lh('Bajando')+lt(['Uso','No protegida','Protegida'],[['Vivienda, Administrativo, Docente','h ≤ 14 m','h ≤ 28 m'],['Comercial, Pública Concurrencia','h ≤ 10 m','h ≤ 20 m'],['Residencial Público','Baja más una','h ≤ 28 m'],['Hospitalización','No','h ≤ 14 m'],['Hospitalario, otras zonas','h ≤ 10 m','h ≤ 20 m'],['Aparcamiento','No','No']],'SI 3-5, Tabla 5.1')+
+ lp('Por encima de esos límites, especialmente protegida, que se admite siempre.')+
+ lh('Subiendo')+lt(['Altura','No protegida','Protegida'],[['h ≤ 2,80 m','Sí','Sí'],['2,80 a 6,00 m','Hasta 100 personas','Sí'],['Más de 6,00 m','No','Sí'],['Aparcamiento, cualquier altura','No','No']],'SI 3-5, Tabla 5.1')+
+ lh('Qué tiene una escalera protegida')+ll(['Recinto solo para circular, compartimentado con EI 120.','Como máximo dos accesos por planta, con puertas EI2 60-C5, desde zonas comunes de circulación.','Pueden abrir a ella aseos y ascensores. Los registros de patinillos, EI 60.','En planta de salida, 15 m como máximo hasta la salida de edificio, salvo por sector de riesgo mínimo.','Protección frente al humo: ventanas o huecos de 1 m² por planta, dos conductos de ventilación o presión diferencial.'])+lr('Anejo SI A, Escalera protegida')+
+ lp('La <b>especialmente protegida</b> añade un vestíbulo de independencia en cada acceso de cada planta. Una escalera abierta al exterior puede considerarse especialmente protegida sin vestíbulos.')+
+ lo('La escalera cumple en cada planta lo más exigente de los usos con los que comunica. Si baja al garaje, en esas plantas manda el garaje.')+
+ lob('El ascensor de garaje a viviendas y la escalera común son el punto donde más se atascan los proyectos. Reserva la superficie de los vestíbulos desde el primer plano.')},
+{id:'puertas',b:'SI3',t:'Puertas de evacuación y señales',d:'Sentido de apertura, barras y rótulos',q:['t38','t69','t70','t28'],g:['sentidoPuerta'],h:()=>
+ li('Con mucha gente empujando, una puerta que abre hacia dentro no se puede abrir.')+
+ lh('Sentido de apertura')+lp('Abre hacia la evacuación toda puerta de salida prevista para:')+ll(['más de <b>200</b> personas en edificios de vivienda,','más de <b>100</b> en el resto, o','más de <b>50</b> ocupantes del recinto en el que está.'])+lr('SI 3-6.3')+
+ lh('Cómo tiene que abrir')+lp('Las salidas de planta o de edificio y las previstas para más de 50 personas son abatibles de eje vertical, se abren sin llave y con un solo mecanismo.')+lt(['Quién la usa','Dispositivo que se considera válido'],[['Gente que conoce la puerta','Manilla o pulsador (UNE-EN 179)'],['Gente que no la conoce, si abre hacia la evacuación','Barra horizontal (UNE-EN 1125)']],'SI 3-6.1 y 6.2')+
+ lh('Señalización')+ll(['«SALIDA» en salidas de recinto, planta o edificio. No hace falta en viviendas ni en recintos de hasta 50 m² con la salida a la vista y ocupantes que conocen el edificio.','«Salida de emergencia» en las de uso exclusivo de emergencia.','Señales de dirección donde no se vea la salida, y frente a la salida lateral a un pasillo de recintos de más de 100 personas.','«Sin salida» junto a las puertas que confundan, nunca sobre la hoja.'])+lr('SI 3-7.1')},
+{id:'humo',b:'SI3',t:'Humo y personas con discapacidad',d:'Control de humo, refugios y salidas accesibles',q:['t39','t40','t71','t72','t61','t62','t63','t64','t65'],g:[],h:()=>
+ li('El humo impide evacuar antes que las llamas. Y quien no puede bajar una escalera necesita un sitio seguro donde esperar ayuda.')+
+ lh('Control de humo obligatorio en')+ll(['Aparcamientos que no sean abiertos.','Comercial o Pública Concurrencia con más de 1.000 personas.','Atrios con más de 500 personas en su sector, o previstos para evacuar a más de 500.'])+lr('SI 3-8.1')+
+ lh('Aparcamiento con ventilación mecánica')+ll(['Extracción de <b>150 l/s por plaza</b>, con aportación máxima de 120 l/s por plaza.','Se activa sola con la detección.','Ventiladores F300 60.','Conductos E300 60 dentro de un sector y EI 60 si atraviesan sectores.','En plantas de más de 4 m, compuertas E300 60 que cierren las extracciones cercanas al suelo.'])+lr('SI 3-8.2')+
+ `<p class="lx ej"><b>Ejemplo.</b> 40 plazas: 40 × 150 = 6.000 l/s, que son 21.600 m³/h.</p>`+
+ lh('Zona de refugio o paso a otro sector')+lt(['Uso','Se exige a partir de'],[['Residencial Vivienda','h > 28 m'],['Res. Público, Administrativo, Docente','h > 14 m'],['Comercial, Pública Concurrencia','h > 10 m'],['Aparcamiento','Plantas de más de 1.500 m²']],'SI 3-9.1')+
+ lp('Afecta a las plantas sin salida de edificio accesible. Se resuelve con una salida accesible a otro sector o con una zona de refugio.')+
+ lh('Plazas')+ll(['Una de silla de ruedas por cada 100 ocupantes o fracción: 1,20 × 0,80 m.','Una para otra movilidad reducida por cada 33 ocupantes o fracción, excepto en vivienda: 0,80 × 0,60 m.','En rellanos de escaleras protegidas, en vestíbulos de las especialmente protegidas o en un pasillo protegido, sin quitar anchura de paso.','Al lado, un círculo libre de 1,50 m de diámetro.'])+lr('SI 3-9.1 y Anejo SI A')},
+{id:'dotacion',b:'SI4',t:'Qué instalaciones PCI hacen falta',d:'Umbrales por uso, superficie y altura',q:['t44','t45','t46','t47','t48','t49','t50','t51','t52','t53','t54','t55'],g:['dotacion'],h:()=>
+ li('El DB SI dice <b>cuándo</b> hace falta cada instalación. El RIPCI dice <b>cómo</b> se diseña y se coloca.')+
+ lh('En cualquier edificio')+ll(['<b>Extintores</b> 21A-113B a 15 m de recorrido como máximo, y en las zonas de riesgo especial.','<b>BIE</b> en zonas de riesgo alto debido sobre todo a combustibles sólidos.','<b>Ascensor de emergencia</b> en plantas con h > 28 m.','<b>Extinción automática</b> con h > 80 m, y en cocinas de más de 50 kW (20 kW en Hospitalario y Residencial Público).','<b>Hidrante</b> con h descendente > 28 m o ascendente > 6 m, entre otros casos.'])+lr('SI 4-1, Tabla 1.1')+
+ lh('Por uso (superficie construida)')+lt(['Uso','BIE','Alarma','Detección'],[['Vivienda','–','h > 50 m','h > 50 m'],['Administrativo','> 2.000 m²','> 1.000 m²','> 2.000 m² en riesgo alto; > 5.000 m² en todo'],['Docente','> 2.000 m²','> 1.000 m²','> 2.000 m² en riesgo alto; > 5.000 m² en todo'],['Res. Público','> 1.000 m² o más de 50 alojados','> 500 m²','> 500 m²'],['Comercial','> 500 m²','> 1.000 m²','> 2.000 m²'],['Púb. Concurrencia','> 500 m²','> 500 personas','> 1.000 m²'],['Hospitalario','Siempre','Siempre','Siempre'],['Aparcamiento','> 500 m²','–','> 500 m²']],'SI 4-1, Tabla 1.1')+
+ lp('<b>Columna seca:</b> con h > 24 m en todos los usos, salvo Hospitalario (h > 15 m) y Aparcamiento (más de tres plantas bajo rasante o más de cuatro sobre rasante).')+
+ lp('Las BIE exigidas por uso son de 25 mm. Las de zonas de riesgo alto son de 45 mm, salvo en edificios de vivienda.')+
+ lh('Extinción automática por uso')+ll(['Residencial Público: h > 28 m o más de 5.000 m².','Comercial: área de ventas de más de 1.500 m² con carga de fuego de los productos superior a 500 MJ/m².','Aparcamiento robotizado: siempre.'])+lr('SI 4-1, Tabla 1.1')+
+ lo('El municipio puede pedir BIE en lugar de columna seca. Pregunta antes de cerrar el proyecto.')+
+ lob('Si un edificio se queda cerca de un umbral, compruébalo con la superficie construida definitiva. Cruzar los 500 m² en un local comercial mete BIE, con su acometida y, si la red no da presión y caudal, grupo y depósito.')},
+{id:'bomberos',b:'SI5',t:'Acceso de los bomberos',d:'Viales, espacio de maniobra y huecos',q:['t56','t57','t58','t59','t60'],g:[],h:()=>
+ li('Un camión con escala necesita llegar, apoyarse y alcanzar una ventana por la que se pueda entrar.')+
+ lh('Vial de aproximación')+lt(['Condición','Valor'],[['Anchura libre','3,5 m'],['Altura libre','4,5 m'],['Capacidad portante','20 kN/m²'],['Curvas','Radios de 5,30 y 12,50 m, con 7,20 m libres']],'SI 5-1.1')+
+ lh('Espacio de maniobra, si h descendente > 9 m')+lt(['Condición','Valor'],[['Anchura libre','5 m'],['Altura libre','La del edificio'],['Distancia a los accesos','30 m como máximo'],['Pendiente','10 % como máximo'],['Punzonamiento','100 kN sobre un círculo de 20 cm']],'SI 5-1.2')+
+ lh('Separación máxima del camión a la fachada')+lt(['Altura de evacuación','Separación'],[['Hasta 15 m','23 m'],['Más de 15 y hasta 20 m','18 m'],['Más de 20 m','10 m']],'SI 5-1.2')+
+ lp('Con columna seca, el camión debe poder ponerse a menos de 18 m de la conexión, y esta debe verse desde él.')+
+ lh('Huecos de fachada')+ll(['Uno accesible por planta, con alféizar a 1,20 m como máximo.','Mínimo 0,80 m de ancho y 1,20 m de alto.','Entre ejes, 25 m como máximo.','Sin elementos que impidan entrar.'])+lr('SI 5-2.1')+
+ lob('Mira las tapas de registro y los árboles de la acera: el espacio de maniobra debe estar libre y las tapas también tienen que resistir el punzonamiento.')},
+{id:'ripci1',b:'RI',t:'Extintores, pulsadores y BIE',d:'Dónde se colocan y cómo se calculan',q:['r01','r02','r03','r07','r08','r10','r11','r12','r13','r14','r16'],g:['extintoresPasillo','biePasillo','bieReserva','pulsadoresPasillo'],h:()=>
+ li('Son medios para usar en los primeros minutos, por gente que no es bombero. Tienen que verse, alcanzarse y estar cerca de la salida.')+
+ lt(['Equipo','Distancia máxima','Altura'],[['Extintor','15 m de recorrido','Parte superior entre 80 y 120 cm'],['Pulsador','25 m de recorrido','Parte superior entre 80 y 120 cm'],['BIE','Longitud de manguera + 5 m','Boquilla y válvula a 1,50 m como máximo']],'RIPCI, anexo I, 1.4, 4.4 y 5.3')+
+ lh('Colocar las BIE')+ll(['Una a <b>5 m como máximo de cada salida</b> de sector, medidos por el recorrido de evacuación. Hay excepción si otra BIE en otra salida cubre todo.','Toda la superficie del sector cubierta por al menos una.','Separación máxima entre una y la más cercana: 50 m.','Todo se mide siguiendo recorridos de evacuación, no en línea recta.'])+lr('RIPCI, anexo I, 5.3')+
+ lh('Calcular la red')+lt(['','25 mm semirrígida','45 mm plana'],[['Manguera máxima','30 m','20 m'],['Caudal mínimo','85 l/min','160 l/min'],['Presión mínima a la entrada','4 bar (K = 42)','3,5 bar (K = 85)'],['Presión máxima a la entrada','9 bar','9 bar']],'RIPCI, anexo I, 5.2 a 5.4')+
+ lp('Con las dos más desfavorables funcionando a la vez durante una hora. Si solo hay una BIE, con esa.')+
+ `<p class="lx ej"><b>Ejemplo.</b> Dos BIE de 25 mm: 2 × 85 l/min × 60 min = 10.200 l de reserva.</p>`+
+ lob('Mide el recorrido real, rodeando tabiques y mobiliario fijo. Una BIE que cubre en línea recta puede no cubrir el despacho del fondo.')},
+{id:'ripci2',b:'RI',t:'Columna seca, hidrantes y señales',d:'Lo que usan los bomberos',q:['r18','r19','r20','r21','r22','r23','r24','r25','r26','r27','r29'],g:['columnaSalidas','hidranteDist'],h:()=>
+ li('La columna seca es una tubería vacía: los bomberos la llenan desde el camión y se ahorran subir mangueras por la escalera.')+
+ lh('Columna seca')+ll(['Toma en fachada con conexión siamesa, racores de 70 mm y purga de 25 mm.','Tubería de acero galvanizado DN80 y salidas de planta con racores de 45 mm.','Ascendente: salida en las plantas <b>pares hasta la octava y en todas a partir de ella</b>. Válvula de seccionamiento cada cuatro plantas.','Descendente: salida y válvula en cada planta.','Bocas en recintos de escalera o sus vestíbulos previos, con el centro a 0,90 m del suelo.','Recorrido hasta la columna menor de 60 m, y cada columna con su propia toma.'])+lr('RIPCI, anexo I, 6.1 a 6.3')+
+ lh('Hidrantes')+lt(['Condición','Valor'],[['Recorrido real hasta un hidrante','Menos de 100 m en zona urbana y 40 m en el resto'],['Distancia a la fachada, fuera de la vía pública','Entre 5 y 15 m'],['Caudal por boca','500 l/min'],['Presión en boca','1 bar si en zona urbana solo llena camiones; 5 bar en el resto'],['Al menos uno','Salida de 100 mm, perpendicular a la fachada y de espaldas a ella']],'RIPCI, anexo I, 3.3')+
+ lp('Fuera de zonas de circulación y aparcamiento de vehículos, accesibles y señalizados.')+
+ lh('Señales y alumbrado')+ll(['Las señales de los equipos deben verse aunque falle el alumbrado normal.','El alumbrado de emergencia se rige por el REBT y la ITC-BT-28.'])+lr('RIPCI, anexo I, sección 2.ª y 15')+
+ lob('Reserva el hueco de la columna seca en la escalera desde el inicio: tubería, siamesa, llaves y armario ocupan bastante más que el DN80, y no pueden reducir la anchura de paso.')}
+];
+const LSEC={GEN:['Para empezar','var(--green)'],SI1:['SI 1 · Propagación interior','var(--si1)'],SI2:['SI 2 · Propagación exterior','var(--si2)'],SI3:['SI 3 · Evacuación','var(--si3)'],SI4:['SI 4 · Instalaciones PCI','var(--si4)'],SI5:['SI 5 · Bomberos','var(--si5)'],RI:['RIPCI · Colocación y diseño','var(--amber)']};
+const lecOk=id=>!!(store.lecOk||{})[id],lecRead=id=>!!(store.lec||{})[id],lecN=()=>LEC.filter(l=>lecOk(l.id)).length;
+function lecItems(l){const cal=shuffle(GEN.filter(f=>l.g.includes(f.name))),nq=Math.min(l.q.length,cal.length?6:8);
+  const it=shuffle(Q.filter(q=>l.q.includes(q.id))).slice(0,nq).map(teoItem);
+  for(let k=0;it.length<8&&k<2&&cal.length;k++)it.push(genItem(cal[k%cal.length]));return shuffle(it)}
+function homeAprender(){
+  const n=lecN();
+  app.innerHTML=`<h2 style="margin-top:4px">Teoría</h2>
+  <p class="lead">Lee la lección y supera su test con un 80 % para completarla.</p>
+  <div class="lvh"><div class="bar" style="flex:1;margin:0"><i style="width:${100*n/LEC.length}%"></i></div><span class="lvc">${n}/${LEC.length}</span></div>
+  ${Object.entries(LSEC).map(([b,[t,c]])=>`<h3 class="lsec" style="--c:${c}">${t}</h3><div class="rows">${LEC.map((l,i)=>l.b!==b?'':`<button class="row" data-l="${i}" style="--k:${c}"><span class="ic lnum ${lecOk(l.id)?'ok':''}">${lecOk(l.id)?'✓':i+1}</span><span class="tx"><b>${l.t}</b><small>${lecOk(l.id)?'Completada':lecRead(l.id)?'Leída, falta el test':l.d}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')}
+  <h2>Para profundizar</h2><div class="rows">
+   ${row('p-um','sliders','var(--amber)','¿Qué cambia si…?','Mueve altura, superficie o potencia y mira qué se exige')}
+   ${row('p-int','scale','var(--si2)','Interpretaciones','Puntos discutibles y criterio de proyecto')}</div>`;
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lecView(+b.dataset.l));
+  bind({'p-um':()=>{umPrev=null;umView()},'p-int':intView});
+}
+function lecView(i){
+  const l=LEC[i],[sec,c]=LSEC[l.b];
+  app.innerHTML=`<div class="nav" style="margin:0 0 6px"><button class="lnk" id="l-b" style="padding:10px 0">‹ Todas las lecciones</button><span class="lead" style="margin:10px 0">${i+1} de ${LEC.length}</span></div>
+  <article class="lec"><span class="tag" style="--c:${c}">${sec}</span><h2>${l.t}</h2>${l.h().replace(/([\d]) (?=(?:m²|m³|m|kW|cm²|cm|%)(?![\wáéíóú]))/g,'$1\u00a0').replace(/\b(R?EI2?|[RE]) (?=\d)/g,'$1\u00a0').replace(/\bh ([≤>])/g,'h\u00a0$1').replace(/([≤>]) (?=\d)/g,'$1\u00a0')}</article>
+  <p class="about">«La idea» y «En proyecto» son explicación y buena práctica. Los valores salen del DB SI (4 de marzo de 2025) y del RIPCI. Es un resumen: para un caso límite, ve a la norma completa.</p>
+  <p>${doubtBtn('Teoría · '+l.t,'Lección «'+l.t+'»')}</p>
+  <button class="btn" id="l-t" style="width:100%;min-height:52px">${lecOk(l.id)?'Repetir el test':'Hacer el test de la lección'}</button>
+  <div class="nav">${i?'<button class="btn sec" id="l-p">Anterior</button>':'<span></span>'}${i<LEC.length-1?'<button class="btn sec" id="l-n">Siguiente</button>':''}</div>`;
+  const back=()=>{curTab='aprender';home()};
+  bind({'l-b':back,'l-t':()=>{store.lec=store.lec||{};store.lec[l.id]=1;save();start('lec',{items:lecItems(l),lec:i})},'l-p':()=>lecView(i-1),'l-n':()=>{store.lec=store.lec||{};store.lec[l.id]=1;save();lecView(i+1)}});
+  app.querySelectorAll('.ltw').forEach(t=>{if(t.scrollWidth>t.clientWidth+1)t.insertAdjacentHTML('beforebegin','<p class="ltd">Desliza la tabla: hay más columnas a la derecha →</p>')});
+  curTab='aprender';updChrome();window.scrollTo(0,0);
+}
+
 let instEv=null;
 const standalone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1979,74 +2213,68 @@ if(PWA){addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;i
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 function homeInicio(){
   const r=rank(),due=srsDue().length,h=new Date().getHours(),sal=h<6?'Buenas noches':h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches';
-  const nc=CASES.findIndex(c=>!cst.done[c.id]);
+  const nl=LEC.findIndex(l=>!lecOk(l.id));
   const mc=CASES.findIndex(c=>!cst.done[c.id]&&((cst.notes[c.id]||'').trim()||(cst.hint||{})[c.id]));
   const go=due?{t:`Repasar ${due} pregunta${due>1?'s':''}`,d:'Las que fallaste o dudaste y tocan hoy',f:()=>start('fails')}
     :mc>=0?{t:'Seguir con tu caso',d:esc(CASES[mc].title),f:()=>caseView(mc)}
-    :{t:store.total?'Seguir practicando':'Empezar a practicar',d:'10 preguntas de teoría y cálculo',f:()=>start('mix',{n:10,mode:'study'})};
+    :nl>=0?{t:lecN()?'Siguiente lección':'Empezar por la teoría',d:LEC[nl].t,f:()=>lecView(nl)}
+    :{t:'Seguir practicando',d:'10 preguntas de teoría y cálculo',f:()=>start('mix',{n:10,mode:'study'})};
+  const go2=t=>()=>{curTab=t;home()},cd=casesDone(),pct=store.total?Math.round(100*store.hits/store.total)+' % de aciertos en '+store.total+' respuestas':'Exámenes, cálculos y planos';
   app.innerHTML=`
   <button class="go" id="q-go"><span class="tx"><small>${sal}</small><b>${go.t}</b><small>${go.d}</small></span><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
   ${installRow('q-in')}
-  <h2>O elige tú</h2>
-  <div class="qa">
-   ${tile('q-mix','exam','var(--green)','Examen rápido','10 preguntas mixtas')}
-   ${tile('q-rev','eye','var(--red)','Revisor aleatorio','Encuentra los errores')}
-   ${tile('q-sec','grid','var(--si1)','Sectoriza tú','Edificio aleatorio')}
-   ${tile('q-case','book','var(--si5)',nc>=0?'Siguiente caso':'Casos','' + (nc>=0?esc(CASES[nc].title):'Todos completados'))}
-   ${tile('q-pci','drop','var(--amber)','Diseño PCI','Extintores, BIE, columna seca')}
-   ${tile('q-sim','clock','var(--si2)','Simulacro','15 preguntas en 20 min')}
+  <h2>Tu camino</h2>
+  <div class="rows path">
+   ${row('q-ap','read','var(--green)','1. Aprende',lecN()+' de '+LEC.length+' lecciones completadas')}
+   ${row('q-pr','bolt','var(--si5)','2. Practica',pct)}
+   ${row('q-ca','book','var(--si2)','3. Resuelve casos',cd+' de '+CASES.length+' casos completados')}
   </div>
   <h2>Tu carrera</h2><button class="card ladb" id="q-rk" aria-label="Ver rangos y logros">${ladder()}</button>
   <p class="sync ${cloud.st}">${syncText()}</p>`;
-  bind({'q-go':go.f,'q-rk':achView,'q-in':installApp,'q-mix':()=>start('mix',{n:10,mode:'study'}),'q-rev':()=>revView(genRev()),'q-sec':()=>secView(genSec()),
-   'q-case':()=>nc>=0?caseView(nc):(curTab='casos',home()),'q-pci':startRipciDesign,'q-sim':simStart});
+  bind({'q-go':go.f,'q-rk':achView,'q-in':installApp,'q-ap':go2('aprender'),'q-pr':go2('practicar'),'q-ca':go2('casos')});
 }
 function homePracticar(){
   const due=srsDue().length;
   app.innerHTML=`
-  <h2 style="margin-top:4px">Bloques</h2>
-  <div class="blocks">${Object.entries(BLOCKS).map(([k,v])=>`<button class="blk" style="--c:${v.c}" data-b="${k}" aria-pressed="${sel.has(k)}"><b>${k==='RI'?'RIPCI':k.replace('SI','SI ')}</b><span>${v.name}</span></button>`).join('')}</div>
-  <h2>Exámenes</h2>
+  <h2 style="margin-top:4px">Preguntas</h2>
   <div class="rows">
-   ${row('p-mix','exam','var(--green)','Examen mixto','Teoría y cálculo, a tu medida')}
-   ${row('p-teo','book','var(--si1)','Solo teoría','Opciones barajadas cada vez')}
-   ${row('p-calc','calc','var(--si5)','Solo cálculo','Valores aleatorios con esquema')}
-   ${row('p-chain','chain','var(--si2)','Cálculo encadenado','De la superficie a la puerta, paso a paso')}
-   ${row('p-rep','repeat','var(--red)','Repaso programado',due?due+' para hoy':'Nada pendiente hoy',!due)}
-   ${row('p-sim','clock','var(--amber)','Simulacro','15 preguntas, 20 minutos, corrección al final')}
+   ${due?row('p-rep','repeat','var(--red)','Repaso de hoy',due+' pregunta'+(due>1?'s':'')+' que fallaste o dudaste'):''}
+   ${row('p-fast','exam','var(--green)','Examen rápido','10 preguntas de todo, sin configurar nada')}
+   ${row('p-mix','sliders','var(--si1)','Examen a medida','Elige tipo, bloques y número de preguntas')}
+   ${row('p-sim','clock','var(--amber)','Simulacro','15 preguntas en 20 minutos, corrección al final')}
   </div>
-  <h2>Práctica real</h2>
+  <h2>Cálculo</h2>
   <div class="rows">
-   ${row('p-rev','eye','var(--red)','Modo revisor','Propuestas con errores escondidos')}
+   ${row('p-chain','chain','var(--si2)','Cálculo encadenado','De la superficie a la puerta, paso a paso')}
+   ${row('p-pd','drop','var(--si5)','Diseño PCI','Extintores, BIE, pulsadores e hidrantes')}
+  </div>
+  <h2>Sobre plano</h2>
+  <div class="rows">
    ${row('p-sec','grid','var(--si1)','Sectoriza tú','Decide cada puerta, muro y local')}
-   ${row('p-um','sliders','var(--amber)','¿Qué cambia si…?','Mueve h, superficie o potencia')}
-   ${row('p-pd','drop','var(--si5)','Diseño PCI','Extintores, BIE, pulsadores, hidrantes')}
-   ${row('p-pr','flag','var(--red)','Revisor PCI','Errores de una instalación')}
-   ${row('p-int','scale','var(--si2)','Interpretaciones','Puntos discutibles y criterio de proyecto')}
+   ${row('p-rev','eye','var(--red)','Revisor de planos','Encuentra lo que no cumple')}
+   ${row('p-pr','flag','var(--amber)','Revisor PCI','Encuentra los errores de una instalación')}
   </div>`;
-  app.querySelectorAll('.blk').forEach(b=>b.onclick=()=>{const k=b.dataset.b;if(sel.has(k)){if(sel.size>1)sel.delete(k)}else sel.add(k);b.setAttribute('aria-pressed',sel.has(k))});
-  bind({'p-mix':()=>setupView('mix'),'p-teo':()=>setupView('teo'),'p-calc':()=>setupView('calc'),'p-chain':()=>setupView('chain'),'p-rep':()=>start('fails'),'p-sim':simStart,
-   'p-rev':revList,'p-sec':secList,'p-um':()=>{umPrev=null;umView()},'p-pd':startRipciDesign,'p-pr':()=>revView(genRevPCI()),'p-int':intView});
+  bind({'p-fast':()=>start('mix',{n:10,mode:'study'}),'p-mix':()=>setupView(CFG.type==='chain'?'mix':CFG.type),'p-chain':()=>setupView('chain'),'p-rep':()=>start('fails'),'p-sim':simStart,
+   'p-rev':revList,'p-sec':secList,'p-pd':startRipciDesign,'p-pr':()=>revView(genRevPCI())});
 }
 function homeProgreso(){
-  const r=rank(),w=weakTopics().slice(0,3),nd=(store.dudas||[]).length;
+  const r=rank(),w=weakTopics().filter(x=>x.ok/x.n<0.8).slice(0,3),nd=(store.dudas||[]).length;
   app.innerHTML=`
-  <div class="card rk" style="margin-top:4px"><div><small>Rango actual</small><b>${r.name}</b></div><div class="rkn">${r.n}/${ACH.length}</div></div>
+  <h2 style="margin-top:4px">Tu rango</h2><div class="rows">${row('g-ach','star','var(--green)',r.name,`${r.n} de ${ACH.length} logros · ver rangos y logros`)}</div>
   <h2>Tu actividad</h2>${kpis()}
   <h2>Temas más flojos</h2>
-  ${w.length?`<div class="card mini">${w.map(x=>{const q=Math.round(100*x.ok/x.n);return `<div class="tp"><span class="tpn">${x.t}</span><span class="tpb"><i style="width:${q}%;background:${q<60?'var(--red)':q<80?'var(--amber)':'var(--green)'}"></i></span><span class="tpv">${q} %</span></div>`}).join('')}</div>`:'<p class="lead">Aún no hay datos suficientes: haz un par de exámenes.</p>'}
+  ${w.length?`<div class="card mini">${w.map(x=>{const q=Math.round(100*x.ok/x.n);return `<div class="tp"><span class="tpn">${x.t}</span><span class="tpb"><i style="width:${q}%;background:${q<60?'var(--red)':q<80?'var(--amber)':'var(--green)'}"></i></span><span class="tpv">${q} %</span></div>`}).join('')}</div>`:`<p class="lead">${weakTopics().length?'Ningún tema por debajo del 80 %.':'Aún no hay datos suficientes: haz un par de exámenes.'}</p>`}
   <div class="rows" style="margin-top:12px">
    ${row('g-st','trend','var(--amber)','Mis puntos débiles','Acierto por tema y examen de lo que más fallas')}
-   ${row('g-ach','star','var(--green)','Rangos y logros',`${r.n} de ${ACH.length} logros conseguidos`)}
    ${row('g-du','help','var(--muted)','Mis dudas',nd?nd+' marcada'+(nd>1?'s':'')+' como «no me cuadra»':'Ninguna pendiente')}
   </div>
-  ${installRow('g-in')}
+  <h2>Tu cuenta</h2>${installRow('g-in')}
   ${accountBlock()}
   ${store.total?'<p><button class="btn sec" id="reset" style="margin-top:8px">Borrar estadísticas</button></p>':''}
   <h2>Fuentes</h2>
-  <p class="about">Preguntas y cálculos comprobados contra el texto del DB SI con comentarios (4 de marzo de 2025) y del RIPCI, RD 513/2017 (texto consolidado del BOE, última modificación 3 de septiembre de 2025). Lo que el RIPCI remite a normas UNE no se incluye con cifras. Los comentarios del Ministerio son orientativos, no reglamentarios. Antes de aplicarlo en un proyecto, revisa la normativa autonómica y municipal que pueda añadir exigencias.</p>`;
+  <p class="about">Teoría, preguntas y cálculos comprobados contra el texto del DB SI con comentarios (4 de marzo de 2025) y del RIPCI, RD 513/2017 (texto consolidado del BOE, última modificación 3 de septiembre de 2025). Lo que el RIPCI remite a normas UNE no se incluye con cifras. Los comentarios del Ministerio son orientativos, no reglamentarios. Antes de aplicarlo en un proyecto, revisa la normativa autonómica y municipal que pueda añadir exigencias.</p>`;
   bind({'g-in':installApp,'acc':accountAction,'acc-mail':()=>mailSheet(),'g-st':statsView,'g-ach':achView,'g-du':doubtsView,
-   'reset':async()=>{if(await uiConfirm('¿Borrar estadísticas y fallos guardados? Los logros conseguidos se mantienen.','Borrar')){store={fails:{},srs:{},hits:0,total:0,ach:store.ach,days:store.days,dudas:store.dudas};save();home()}}});
+   'reset':async()=>{if(await uiConfirm('¿Borrar estadísticas y fallos guardados? Los logros conseguidos se mantienen.','Borrar')){store={fails:{},srs:{},hits:0,total:0,ach:store.ach,days:store.days,dudas:store.dudas,lec:store.lec,lecOk:store.lecOk};save();home()}}});
 }
 
 home();
