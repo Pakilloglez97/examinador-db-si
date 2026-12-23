@@ -391,6 +391,16 @@ details.lvl .lvc::after{content:" ›";display:inline-block;margin-left:6px;tran
 .edi .e-nd{stroke:var(--red);stroke-width:4;stroke-linecap:round}.edi .e-wa{fill:color-mix(in srgb,var(--si5) 22%,var(--surface));stroke:var(--si5);stroke-width:2}
 .edi .e-mg{fill:none;stroke:var(--red);stroke-width:6;stroke-linecap:round}.edi .e-n2{fill:#10161C}.edi .e-gl{fill:#C9F7A8}.edi .e-n3{fill:#10161C;font-weight:700}.edi .e-dk{fill:#1B242D}.edi .e-wt{fill:#E6EBEF;font-weight:600}
 .sqr b+small{margin-top:3px}
+
+/* ---- Ranking ---- */
+#rkb .card+.card{margin-top:12px}
+.rkg{list-style:none;margin:0;padding:0}.rkg li{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line)}
+.rkg li:last-child{border-bottom:0}.rkg li.sep{justify-content:center;color:var(--muted);padding:2px}
+.rkg .me{background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:10px}
+.rkg .rp{min-width:34px;height:34px;border-radius:17px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;font-weight:700;flex-shrink:0;border:2px solid var(--line);color:var(--muted)}
+.rkg .p1{background:#E8B931;border-color:#E8B931;color:#231A00}.rkg .p2{background:#BFC7CE;border-color:#BFC7CE;color:#1B242D}.rkg .p3{background:#CF935D;border-color:#CF935D;color:#2A1500}
+.rkg .ru{flex:1;min-width:0}.rkg b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkg small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.rkg em{font-style:normal;font-size:12px;font-weight:700;color:var(--green)}.rkg .rn{font:700 24px/1 "Archivo Narrow",sans-serif;text-align:right}
 </style>
 </head>
 <body>
@@ -2588,10 +2598,33 @@ function homePracticar(){
   bind({'p-fast':()=>start('mix',{n:10,mode:'study'}),'p-mix':()=>setupView(CFG.type==='chain'?'mix':CFG.type),'p-chain':()=>setupView('chain'),'p-rep':()=>start('fails'),'p-sim':simStart,
    'p-rev':revList,'p-sec':secList,'p-pd':startRipciDesign,'p-pr':pciList});
 }
+const rankOf=n=>RANKS.reduce((k,x)=>n>=x[0]?x[1]:k,RANKS[0][1]);
+async function rankView(){
+  app.innerHTML=`<h2>Ranking</h2><p class="lead">Las 5 cuentas con más logros. A igualdad, va delante quien llegó antes.</p><div id="rkb" aria-live="polite"></div><div class="nav"><button class="btn sec" id="h">Volver</button></div>`;
+  document.getElementById('h').onclick=home;window.scrollTo(0,0);
+  const box=document.getElementById('rkb'),msg=(t,b,f)=>{box.innerHTML=`<div class="card"><p style="margin:0${b?' 0 12px':''}">${t}</p>${b?`<button class="btn" id="rk-b">${b}</button>`:''}</div>`;if(b)document.getElementById('rk-b').onclick=f};
+  if(!cloud.token){msg('Para ver el ranking y aparecer en él necesitas una cuenta.','Entrar o crear cuenta',()=>authSheet('entrar',false));return}
+  msg('Cargando…');let r;
+  try{r=await gsCall('ranking',cloud.token)}catch(e){r=null}
+  if(!box.isConnected)return;
+  if(r&&r.error==='sesion'){sessionLost();authSheet('entrar',false,'Tu sesión ha caducado. Vuelve a entrar.');return}
+  if(!r||!r.ok){msg('No se ha podido cargar el ranking. Revisa tu conexión.','Reintentar',rankView);return}
+  const n=rank().n,li=(p,u,k,me)=>`<li class="${me?'me':''}"><span class="rp p${p}">${p}</span><span class="ru"><b>${esc(u)}${me?' <em>tú</em>':''}</b><small>${rankOf(k)}</small></span><span class="rn">${k}<small>logro${k===1?'':'s'}</small></span></li>`;
+  box.innerHTML=`<div class="card">${r.top.length?`<ol class="rkg">${r.top.map((x,i)=>li(i+1,x.u,x.n,x.u===cloud.user)).join('')}${r.pos>5?'<li class="sep" aria-hidden="true">···</li>'+li(r.pos,cloud.user,n,true):''}</ol>`:'<p style="margin:0">Todavía no se ha apuntado nadie. Puedes ser el primero.</p>'}</div>
+  <div class="card">${store.rk?`<p style="margin:0 0 12px">${r.pos?`Vas el <b>${r.pos}.º de ${r.total}</b>.`:'Estás apuntado. Saldrás en cuanto consigas tu primer logro.'} Los demás ven tu usuario y cuántos logros tienes, nada más.</p><button class="btn sec" id="rk-t">Salir del ranking</button>`
+   :`<p style="margin:0 0 12px">Ahora no apareces. Si te apuntas, los demás usuarios verán <b>tu usuario (${esc(cloud.user)}) y cuántos logros tienes</b>. Ni tu correo ni tus respuestas. Puedes salir cuando quieras.</p><button class="btn" id="rk-t">Aparecer en el ranking</button>`}<p class="au-err" id="rk-e" role="alert"></p></div>`;
+  document.getElementById('rk-t').onclick=async e=>{const b=e.target,o=store.rk;b.disabled=true;b.textContent='Un momento…';
+    if(o)delete store.rk;else store.rk=1;save();clearTimeout(pushT);
+    for(let i=0;i<60&&cloud.busy;i++)await new Promise(z=>setTimeout(z,250));
+    await cloudPush();
+    if(cloud.st==='ok'){if(box.isConnected)rankView();return}
+    if(o)store.rk=1;else delete store.rk;save();
+    if(box.isConnected&&cloud.token){b.disabled=false;b.textContent=o?'Salir del ranking':'Aparecer en el ranking';document.getElementById('rk-e').textContent='No se ha podido guardar. Revisa tu conexión e inténtalo de nuevo.'}};
+}
 function homeProgreso(){
   const r=rank(),w=weakTopics().filter(x=>x.ok/x.n<0.8).slice(0,3),nd=(store.dudas||[]).length;
   app.innerHTML=`
-  <h2 style="margin-top:4px">Tu rango</h2><div class="rows">${row('g-ach','star','var(--green)',r.name,`${r.n} de ${ACH.length} logros · ver rangos y logros`)}</div>
+  <h2 style="margin-top:4px">Tu rango</h2><div class="rows">${row('g-ach','star','var(--green)',r.name,`${r.n} de ${ACH.length} logros · ver rangos y logros`)}${GS?row('g-rk','trend','var(--si5)','Ranking','Los 5 con más logros'):''}</div>
   <h2>Tu actividad</h2>${kpis()}
   <h2>Temas más flojos</h2>
   ${w.length?`<div class="card mini">${w.map(x=>{const q=Math.round(100*x.ok/x.n);return `<div class="tp"><span class="tpn">${x.t}</span><span class="tpb"><i style="width:${q}%;background:${q<60?'var(--red)':q<80?'var(--amber)':'var(--green)'}"></i></span><span class="tpv">${q} %</span></div>`}).join('')}</div>`:`<p class="lead">${weakTopics().length?'Ningún tema por debajo del 80 %.':'Aún no hay datos suficientes: haz un par de exámenes.'}</p>`}
@@ -2604,8 +2637,8 @@ function homeProgreso(){
   ${store.total?'<p><button class="btn sec" id="reset" style="margin-top:8px">Borrar estadísticas</button></p>':''}
   <h2>Fuentes</h2>
   <p class="about">Teoría, preguntas y cálculos comprobados contra el texto del DB SI con comentarios (4 de marzo de 2025) y del RIPCI, RD 513/2017 (texto consolidado del BOE, última modificación 3 de septiembre de 2025). Lo que el RIPCI remite a normas UNE no se incluye con cifras. Los comentarios del Ministerio son orientativos, no reglamentarios. Antes de aplicarlo en un proyecto, revisa la normativa autonómica y municipal que pueda añadir exigencias.</p>`;
-  bind({'g-in':installApp,'acc':accountAction,'acc-mail':()=>mailSheet(),'g-st':statsView,'g-ach':achView,'g-du':doubtsView,
-   'reset':async()=>{if(await uiConfirm('¿Borrar estadísticas y fallos guardados? Los logros conseguidos se mantienen.','Borrar')){store={fails:{},srs:{},hits:0,total:0,ach:store.ach,days:store.days,dudas:store.dudas,lec:store.lec,lecOk:store.lecOk};save();home()}}});
+  bind({'g-in':installApp,'acc':accountAction,'acc-mail':()=>mailSheet(),'g-st':statsView,'g-ach':achView,'g-rk':rankView,'g-du':doubtsView,
+   'reset':async()=>{if(await uiConfirm('¿Borrar estadísticas y fallos guardados? Los logros conseguidos se mantienen.','Borrar')){store={fails:{},srs:{},hits:0,total:0,ach:store.ach,rk:store.rk,days:store.days,dudas:store.dudas,lec:store.lec,lecOk:store.lecOk};save();home()}}});
 }
 
 home();

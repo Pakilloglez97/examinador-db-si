@@ -1,4 +1,4 @@
-const C='dbsi-543ae1aa1a';
+const C='dbsi-2f940f3d70';
 const F=['./','manifest.webmanifest','icono-192.png','icono-512.png','icono-iphone-180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('dbsi-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
