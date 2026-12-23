@@ -1569,6 +1569,7 @@ function authSheet(mode,first,msg,ex){ex=ex||{};
   ${rsel||cmail?'':`<label class="fl">${rec?'Contraseña nueva':'Contraseña'}<input id="au-p" name="password" type="password" autocomplete="${entrar?'current-password':'new-password'}" maxlength="100"></label>`}
   ${crear||rcod||rmail?'<p class="pwa"><b>No uses una contraseña que ya tengas en otro sitio</b> (correo, banco, trabajo…). Inventa una solo para esta app.</p>':''}
   ${crear?`<p class="lead">Usuario: de 3 a 20 caracteres (letras, números, punto, guion). Contraseña: mínimo 6.</p>
+  <p class="lead">Tu usuario y tu número de logros salen en el ranking de la app. Si no quieres que te reconozcan, no pongas tu nombre real.</p>
   <label class="fl">Correo (opcional)<input id="au-m" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100"></label>
   <label class="fl" id="au-m2w" hidden>Repite el correo<input id="au-m2" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100"></label>
   <p class="lead" style="margin-top:-4px">Solo se usa para recuperar tu contraseña. Te enviaremos un código para comprobar que el correo existe. Si no lo pones, te daremos un código para apuntar.</p>`:''}
@@ -2611,15 +2612,15 @@ async function rankView(){
   if(!r||!r.ok){msg('No se ha podido cargar el ranking. Revisa tu conexión.','Reintentar',rankView);return}
   const n=rank().n,li=(p,u,k,me)=>`<li class="${me?'me':''}"><span class="rp p${p}">${p}</span><span class="ru"><b>${esc(u)}${me?' <em>tú</em>':''}</b><small>${rankOf(k)}</small></span><span class="rn">${k}<small>logro${k===1?'':'s'}</small></span></li>`;
   box.innerHTML=`<div class="card">${r.top.length?`<ol class="rkg">${r.top.map((x,i)=>li(i+1,x.u,x.n,x.u===cloud.user)).join('')}${r.pos>5?'<li class="sep" aria-hidden="true">···</li>'+li(r.pos,cloud.user,n,true):''}</ol>`:'<p style="margin:0">Todavía no se ha apuntado nadie. Puedes ser el primero.</p>'}</div>
-  <div class="card">${store.rk?`<p style="margin:0 0 12px">${r.pos?`Vas el <b>${r.pos}.º de ${r.total}</b>.`:'Estás apuntado. Saldrás en cuanto consigas tu primer logro.'} Los demás ven tu usuario y cuántos logros tienes, nada más.</p><button class="btn sec" id="rk-t">Salir del ranking</button>`
-   :`<p style="margin:0 0 12px">Ahora no apareces. Si te apuntas, los demás usuarios verán <b>tu usuario (${esc(cloud.user)}) y cuántos logros tienes</b>. Ni tu correo ni tus respuestas. Puedes salir cuando quieras.</p><button class="btn" id="rk-t">Aparecer en el ranking</button>`}<p class="au-err" id="rk-e" role="alert"></p></div>`;
-  document.getElementById('rk-t').onclick=async e=>{const b=e.target,o=store.rk;b.disabled=true;b.textContent='Un momento…';
-    if(o)delete store.rk;else store.rk=1;save();clearTimeout(pushT);
+  <div class="card">${store.rkno?`<p style="margin:0 0 12px">Has elegido no aparecer. Nadie ve tu usuario en el ranking.</p><button class="btn" id="rk-t">Volver a aparecer</button>`
+   :`<p style="margin:0 0 12px">${r.pos?`Vas el <b>${r.pos}.º de ${r.total}</b>. `:''}Los demás ven tu usuario y cuántos logros tienes, nada más.</p><button class="lnk" id="rk-t">Prefiero no aparecer</button>`}<p class="au-err" id="rk-e" role="alert"></p></div>`;
+  document.getElementById('rk-t').onclick=async e=>{const b=e.target,o=store.rkno,t0=b.textContent;b.disabled=true;b.textContent='Un momento…';
+    if(o)delete store.rkno;else store.rkno=1;save();clearTimeout(pushT);
     for(let i=0;i<60&&cloud.busy;i++)await new Promise(z=>setTimeout(z,250));
     await cloudPush();
     if(cloud.st==='ok'){if(box.isConnected)rankView();return}
-    if(o)store.rk=1;else delete store.rk;save();
-    if(box.isConnected&&cloud.token){b.disabled=false;b.textContent=o?'Salir del ranking':'Aparecer en el ranking';document.getElementById('rk-e').textContent='No se ha podido guardar. Revisa tu conexión e inténtalo de nuevo.'}};
+    if(o)store.rkno=1;else delete store.rkno;save();
+    if(box.isConnected&&cloud.token){b.disabled=false;b.textContent=t0;document.getElementById('rk-e').textContent='No se ha podido guardar. Revisa tu conexión e inténtalo de nuevo.'}};
 }
 function homeProgreso(){
   const r=rank(),w=weakTopics().filter(x=>x.ok/x.n<0.8).slice(0,3),nd=(store.dudas||[]).length;
@@ -2638,7 +2639,7 @@ function homeProgreso(){
   <h2>Fuentes</h2>
   <p class="about">Teoría, preguntas y cálculos comprobados contra el texto del DB SI con comentarios (4 de marzo de 2025) y del RIPCI, RD 513/2017 (texto consolidado del BOE, última modificación 3 de septiembre de 2025). Lo que el RIPCI remite a normas UNE no se incluye con cifras. Los comentarios del Ministerio son orientativos, no reglamentarios. Antes de aplicarlo en un proyecto, revisa la normativa autonómica y municipal que pueda añadir exigencias.</p>`;
   bind({'g-in':installApp,'acc':accountAction,'acc-mail':()=>mailSheet(),'g-st':statsView,'g-ach':achView,'g-rk':rankView,'g-du':doubtsView,
-   'reset':async()=>{if(await uiConfirm('¿Borrar estadísticas y fallos guardados? Los logros conseguidos se mantienen.','Borrar')){store={fails:{},srs:{},hits:0,total:0,ach:store.ach,rk:store.rk,days:store.days,dudas:store.dudas,lec:store.lec,lecOk:store.lecOk};save();home()}}});
+   'reset':async()=>{if(await uiConfirm('¿Borrar estadísticas y fallos guardados? Los logros conseguidos se mantienen.','Borrar')){store={fails:{},srs:{},hits:0,total:0,ach:store.ach,rkno:store.rkno,days:store.days,dudas:store.dudas,lec:store.lec,lecOk:store.lecOk};save();home()}}});
 }
 
 home();
