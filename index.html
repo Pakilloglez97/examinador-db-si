@@ -21,7 +21,7 @@
 :root{
   --bg:#E9EDF0; --surface:#FFFFFF; --ink:#18222D; --muted:#5A6672; --line:#C9D1D8;
   --green:#0E7446; --green-ink:#FFFFFF; --red:#B4261F; --amber:#9A6200;
-  --si1:#34506B; --si2:#8A5A12; --si3:#0E7446; --si4:#B4261F; --si5:#25569E;
+  --si1:#34506B; --si2:#8A5A12; --si3:#0E7446; --si4:#B4261F; --si5:#25569E; --aa:#6B4796;
   --ok-bg:#E2F2E8; --ko-bg:#F7E3E1;
   color-scheme:light;
   box-sizing:border-box;
@@ -30,7 +30,7 @@
   :root:not([data-theme="light"]){
     --bg:#11171D; --surface:#1B232C; --ink:#E6EBEF; --muted:#9AA6B1; --line:#33404C;
     --green:#2FA36B; --red:#E05A50; --amber:#D9A040;
-    --si1:#7C9CBC; --si2:#D19A45; --si3:#2FA36B; --si4:#E05A50; --si5:#6E9BE0;
+    --si1:#7C9CBC; --si2:#D19A45; --si3:#2FA36B; --si4:#E05A50; --si5:#6E9BE0; --aa:#B08FDB;
     --ok-bg:#183326; --ko-bg:#3A1E1C;
     color-scheme:dark;
   }
@@ -38,7 +38,7 @@
 :root[data-theme="dark"]{
   --bg:#11171D; --surface:#1B232C; --ink:#E6EBEF; --muted:#9AA6B1; --line:#33404C;
   --green:#2FA36B; --red:#E05A50; --amber:#D9A040;
-  --si1:#7C9CBC; --si2:#D19A45; --si3:#2FA36B; --si4:#E05A50; --si5:#6E9BE0;
+  --si1:#7C9CBC; --si2:#D19A45; --si3:#2FA36B; --si4:#E05A50; --si5:#6E9BE0; --aa:#B08FDB;
   --ok-bg:#183326; --ko-bg:#3A1E1C;
   color-scheme:dark;
 }
@@ -401,6 +401,15 @@ details.lvl .lvc::after{content:" ›";display:inline-block;margin-left:6px;tran
 .rkg .p1{background:#E8B931;border-color:#E8B931;color:#231A00}.rkg .p2{background:#BFC7CE;border-color:#BFC7CE;color:#1B242D}.rkg .p3{background:#CF935D;border-color:#CF935D;color:#2A1500}
 .rkg .ru{flex:1;min-width:0}.rkg b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkg small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 .rkg em{font-style:normal;font-size:12px;font-weight:700;color:var(--green)}.rkg .rn{font:700 24px/1 "Archivo Narrow",sans-serif;text-align:right}
+
+/* ---- Anejo SI A ---- */
+#ls-AA{scroll-margin-top:80px}
+.axs{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;font-weight:400;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);margin-top:6px}
+.dt{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0 0 8px}.dt[hidden]{display:none}
+.dt summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;font-weight:600;line-height:1.3}
+.dt summary::-webkit-details-marker{display:none}.dt summary::after{content:"›";color:var(--muted);font-size:20px;line-height:1;transition:transform .15s}.dt[open] summary::after{transform:rotate(90deg)}
+.dt summary:focus-visible{outline:3px solid var(--si5);outline-offset:2px;border-radius:12px}
+.dt .lec{padding:0 14px 4px}.dc{font-size:17px;border-left:4px solid var(--aa);padding-left:12px;margin:4px 0 12px!important}
 </style>
 </head>
 <body>
@@ -421,6 +430,7 @@ details.lvl .lvc::after{content:" ›";display:inline-block;margin-left:6px;tran
 
 <script>
 (function(){
+const bkl=b=>b==='RI'?'RIPCI':b==='AA'?'Anejo A':b.replace('SI','SI ');
 const BLOCKS = {
   SI1:{name:'Propagación interior', c:'var(--si1)'},
   SI2:{name:'Propagación exterior', c:'var(--si2)'},
@@ -791,7 +801,7 @@ function calcItems(n,topics){
   const weak=new Set(weakTopics().slice(0,3).map(x=>x.t));const out=[];
   for(let i=0;i<n;i++){const f=wpick(g,1,f=>weak.has(TOPG[f.name])?3:1)[0];out.push(genItem(f))}return out;
 }
-function teoItems(n,topics){const pool=Q.filter(q=>sel.has(q.b)&&(!topics||topics.has(q.t)));return wpick(pool,n,q=>itemWeight(q.id,q.t)).map(teoItem)}
+function teoItems(n,topics){const pool=Q.filter(q=>sel.has(q.b)&&(!topics||topics.has(q.t)));const solo=pool.every(q=>q.b==='AA');return wpick(pool,n,q=>itemWeight(q.id,q.t)*(q.b==='AA'&&!solo?.3:1)).map(teoItem)}
 
 /* ---- Cálculos encadenados ---- */
 const CHAINS=[
@@ -852,7 +862,7 @@ function chainItems(n){const pool=CHAINS.filter(f=>{const x=f();return sel.has(x
 
 /* ---- Configuración de sesión ---- */
 const CFG={type:'mix',n:10,mode:'study',topics:null};
-const TYPEN={mix:'Examen mixto',teo:'Solo teoría',calc:'Solo cálculo',chain:'Cálculo encadenado',lec:'Test de lección',fails:'Repaso',weak:'Puntos débiles',sim:'Simulacro',pcid:'Diseño PCI'};
+const TYPEN={mix:'Examen mixto',teo:'Solo teoría',calc:'Solo cálculo',chain:'Cálculo encadenado',lec:'Test de lección',def:'Definiciones',fails:'Repaso',weak:'Puntos débiles',sim:'Simulacro',pcid:'Diseño PCI'};
 const TBL={SI1:['Sectores','Puertas y vestíbulos','Riesgo especial'],SI2:['Fachadas y cubiertas'],SI3:['Ocupación','Recorridos y salidas','Anchuras y puertas','Escaleras','Control de humo','Discapacidad'],SI4:['Dotación PCI'],SI5:['Bomberos'],RI:['RIPCI: colocación','RIPCI: diseño']};
 function setupView(type,keep){
   CFG.type=type;const T=keep||new Set(CFG.topics||TOPICS),ch=type==='chain';
@@ -861,7 +871,7 @@ function setupView(type,keep){
    ${ch?'':`<div><b class="fq">Tipo</b><div class="seg" id="st">${[['mix','Mixto'],['teo','Teoría'],['calc','Cálculo']].map(([k,v])=>`<button data-v="${k}" aria-pressed="${type===k}">${v}</button>`).join('')}</div></div>`}
    <div><b class="fq">${ch?'Ejercicios':'Preguntas'}</b><div class="seg" id="sn">${(ch?[3,5,8]:[5,10,20,30]).map(v=>`<button data-v="${v}" aria-pressed="${CFG.n===v}">${v}</button>`).join('')}</div></div>
    <div><b class="fq">Corrección</b><div class="seg" id="sm"><button data-v="study" aria-pressed="${CFG.mode==='study'}">En cada pregunta</button><button data-v="exam" aria-pressed="${CFG.mode==='exam'}">Al final</button></div></div>
-   ${ch?'':`<div><b class="fq">Bloques</b><div class="blocks" id="bk">${Object.entries(BLOCKS).map(([k,v])=>`<button class="blk" style="--c:${v.c}" data-b="${k}"><b>${k==='RI'?'RIPCI':k.replace('SI','SI ')}</b><span>${v.name}</span></button>`).join('')}</div>
+   ${ch?'':`<div><b class="fq">Bloques</b><div class="blocks" id="bk">${Object.entries(BLOCKS).map(([k,v])=>`<button class="blk" style="--c:${v.c}" data-b="${k}"><b>${bkl(k)}</b><span>${v.name}</span></button>`).join('')}</div>
    <details class="more" style="margin-top:8px"><summary>Elegir temas concretos</summary><button class="dbt" id="tall">Todos</button> <button class="dbt" id="tnone">Ninguno</button> <button class="dbt" id="tweak">Mis flojos</button><div class="chips" id="tp">${TOPICS.map(t=>`<button data-t="${t}">${t}</button>`).join('')}</div></details></div>`}
   </div>
   <div class="nav"><button class="btn sec" id="h">Volver</button><button class="btn" id="go">Empezar</button></div>`;
@@ -889,7 +899,7 @@ function start(mode,opt={}){
   else if(mode==='chain')items=chainItems(n);
   else if(mode==='weak'){items=weakItems()}
   else if(mode==='fails'){const d=srsDue();items=shuffle(Q.filter(q=>d.includes(q.id))).map(teoItem)}
-  else if(mode==='retry'||mode==='lec'){items=opt.items}
+  else if(mode==='retry'||mode==='lec'||mode==='def'){items=opt.items}
   if(!items.length){uiAlert('No hay preguntas con esa selección de bloques y temas.');return}
   session={items,i:0,ok:0,wrong:[],mode:opt.mode||'study',type:mode,lec:opt.lec,t0:Date.now(),log:[],step:0,stepOk:[]};
   render();window.scrollTo(0,0);
@@ -906,7 +916,7 @@ function render(){
   app.innerHTML=`
   <div class="exh"><button class="exx" id="quit" aria-label="Salir del examen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="bar"><i style="width:${100*s.i/s.items.length}%"></i></div><span class="cnt">${s.sim?'<span id="clock" class="clock">20:00</span> · ':''}${s.i+1} / ${s.items.length}</span></div>
   <div class="exq">
-    <div class="meta"><span class="tag" style="--c:${B.c}">${it.b==='RI'?'RIPCI':it.b.replace('SI','SI ')} · ${it.type==='chain'?'cálculo encadenado':B.name+(it.theory?'':' · cálculo')}${exam?' · modo examen':''}</span></div>
+    <div class="meta"><span class="tag" style="--c:${B.c}">${bkl(it.b)} · ${it.type==='chain'?'cálculo encadenado':B.name+(it.theory?'':' · cálculo')}${exam?' · modo examen':''}</span></div>
     ${it.type==='chain'?`<h3 style="margin:0 0 6px">${esc(it.title)}</h3>`:''}
     <p class="q">${esc(it.q)}</p>
     ${it.svg?'<div class="schw">'+it.svg+'</div>':''}
@@ -915,7 +925,7 @@ function render(){
     <div id="fb"></div>
   </div>
   <div class="dock"><label class="dudb" id="dudw"><input type="checkbox" id="dud"><span>Estoy dudando</span></label><button class="btn hidden" id="next">${it.type==='chain'&&s.step<it.steps.length-1?'Siguiente paso':s.i+1<s.items.length?'Siguiente':'Ver resultado'}</button></div>`;
-  document.getElementById('quit').onclick=async()=>{if(s.sim&&!await uiConfirm('¿Salir del simulacro? Se pierde la nota de este intento.','Salir','Seguir'))return;if(session!==s)return;clearInterval(simTimer);if(session)session.sim=false;if(s.type==='lec'){document.body.classList.remove('exam');lecView(s.lec)}else home()};
+  document.getElementById('quit').onclick=async()=>{if(s.sim&&!await uiConfirm('¿Salir del simulacro? Se pierde la nota de este intento.','Salir','Seguir'))return;if(session!==s)return;clearInterval(simTimer);if(session)session.sim=false;if(s.type==='lec'){document.body.classList.remove('exam');lecView(s.lec)}else if(s.type==='def'){document.body.classList.remove('exam');anxView()}else home()};
   document.getElementById('next').onclick=advance;
   const dud=document.getElementById('dud');
   const done=(ok,shown)=>{if(it.type==='chain'){s.stepOk[s.step]=ok;topRec(cur.t,ok);
@@ -997,7 +1007,7 @@ function result(){document.body.classList.remove('exam');
    ${s.mode==='exam'?`<h2>Corrección</h2>${s.log.map((l,k)=>`<div class="rvi ${l.ok?'ok':'ko'}" style="cursor:default;display:block"><b>${k+1}. ${esc(l.it.type==='chain'?l.it.title:l.it.q)}</b>${l.it.type==='chain'?`<ol class="chain">${l.it.steps.map(st=>`<li>${esc(st.q)} <b>→ ${st.type==='opt'?esc(st.o[st.a]):fmt(st.ans,3)+' '+(st.unit||'')}</b><br><small>${esc(st.e)}</small></li>`).join('')}</ol>`:`<p style="margin:6px 0">Tu respuesta: ${esc(l.given)}${l.ok?'':' · Correcta: '+l.correct}${l.dud?' · dudabas':''}</p><p style="margin:6px 0">${esc(l.it.e)}</p><span class="ref">${esc(l.it.r)}</span>`}</div>`).join('')}`
    :(s.wrong.length?`<h2>Para repasar</h2><ul class="fail-list">${s.wrong.map(w=>`<li>${esc(w.type==='chain'?w.title:w.q)}<br><span class="ref">${esc(w.r||'')}</span></li>`).join('')}</ul>`:'')}
    <div class="nav">${s.type==='lec'?`<button class="btn sec" id="h">${p>=80?'Lecciones':'Volver a la lección'}</button>${p>=80&&s.lec<LEC.length-1?'<button class="btn" id="ln">Siguiente lección</button>':p<80?'<button class="btn" id="la">Repetir el test</button>':''}`:`<button class="btn sec" id="h">Terminar</button>${s.wrong.length?'<button class="btn" id="rt">Repetir las falladas</button>':''}`}</div></div>`;
-  document.getElementById('h').onclick=()=>s.type==='lec'&&p<80?lecView(s.lec):home();
+  document.getElementById('h').onclick=()=>s.type==='lec'&&p<80?lecView(s.lec):s.type==='def'?anxView():home();
   bind({'ln':()=>lecView(s.lec+1),'la':()=>start('lec',{items:lecItems(LEC[s.lec]),lec:s.lec})});
   const rt=document.getElementById('rt');if(rt)rt.onclick=()=>start('retry',{items:s.wrong.map(w=>w.theory?teoItem(Q.find(q=>q.id===w.id)||w):w),mode:s.mode});
   window.scrollTo(0,0);
@@ -1273,7 +1283,8 @@ const ACH=[
  {id:'um',g:'t',ic:'↕',t:'Explorador de umbrales',d:'Cambia un dato en «¿Qué cambia si…?».',p:()=>[store.umUsed?1:0,1]},
  ...['SI1','SI2','SI3','SI4','SI5'].map(b=>({id:'b'+b,g:'b',ic:b.replace('SI',''),t:'Especialista '+b.replace('SI','SI '),d:'25 aciertos en '+b.replace('SI','SI ')+' ('+BLOCKS[b].name+').',p:()=>[bh(b),25]})),
  {id:'bRI',g:'b',ic:'RI',t:'Especialista RIPCI',d:'25 aciertos en RIPCI.',p:()=>[bh('RI'),25]},
- {id:'allb',g:'b',ic:'⬢',t:'Visión de conjunto',d:'Especialista en los seis bloques.',p:()=>[Object.keys(BLOCKS).filter(b=>bh(b)>=25).length,6]},
+ {id:'bAA',g:'b',ic:'A',t:'Hablar con propiedad',d:'25 aciertos en definiciones del Anejo SI A.',p:()=>[bh('AA'),25]},
+ {id:'allb',g:'b',ic:'⬢',t:'Visión de conjunto',d:'Especialista en los siete bloques, con el Anejo A.',p:()=>[Object.keys(BLOCKS).filter(b=>bh(b)>=25).length,Object.keys(BLOCKS).length]},
  {id:'weak',g:'b',ic:'↗',t:'Sin puntos flojos',d:'Un 60 % o más en todos los temas, con al menos 10 respuestas en cada uno.',p:()=>[TOPICS.filter(t=>{const x=(store.top||{})[t];return x&&x.n>=10&&x.ok/x.n>=0.6}).length,TOPICS.length]},
  {id:'c1',g:'k',ic:'I',t:'Primer caso',d:'Completa un caso práctico.',p:()=>[casesDone(),1]},
  {id:'l1',g:'k',ic:'N1',t:'Una decisión cada vez',d:'Completa los casos de nivel 1.',p:()=>[casesDone(1),casesOf(1)]},
@@ -1414,7 +1425,7 @@ function intView(){
 /* ---------- 6b. Simulacro ---------- */
 let simTimer=null;
 function simStart(){
-  const teo=shuffle(Q.slice()).slice(0,10).map(teoItem),calc=[];
+  const teo=shuffle(shuffle(Q.filter(q=>q.b!=='AA')).slice(0,9).concat(pick(Q.filter(q=>q.b==='AA')))).map(teoItem),calc=[];
   for(let k=0;k<5;k++)calc.push(genItem(pick(GEN)));
   session={items:shuffle(teo.concat(calc)),i:0,ok:0,wrong:[],sim:true,end:Date.now()+20*60000,mode:'exam',type:'sim',t0:Date.now(),log:[],step:0,stepOk:[]};
   clearInterval(simTimer);simTimer=setInterval(()=>{const el=document.getElementById('clock');const left=session&&session.sim?session.end-Date.now():0;
@@ -2506,7 +2517,7 @@ const LEC=[
  lh('Señales y alumbrado')+ll(['Las señales de los equipos deben verse aunque falle el alumbrado normal.','El alumbrado de emergencia se rige por el REBT y la ITC-BT-28.'])+lr('RIPCI, anexo I, sección 2.ª y 15')+
  lob('Reserva el hueco de la columna seca en la escalera desde el inicio: tubería, siamesa, llaves y armario ocupan bastante más que el DN80, y no pueden reducir la anchura de paso.')}
 ];
-const LSEC={GEN:['Para empezar','var(--green)'],SI1:['SI 1 · Propagación interior','var(--si1)'],SI2:['SI 2 · Propagación exterior','var(--si2)'],SI3:['SI 3 · Evacuación','var(--si3)'],SI4:['SI 4 · Instalaciones PCI','var(--si4)'],SI5:['SI 5 · Bomberos','var(--si5)'],RI:['RIPCI · Colocación y diseño','var(--amber)']};
+const LSEC={GEN:['Para empezar','var(--green)'],AA:['Anejo SI A · Definiciones','var(--aa)'],SI1:['SI 1 · Propagación interior','var(--si1)'],SI2:['SI 2 · Propagación exterior','var(--si2)'],SI3:['SI 3 · Evacuación','var(--si3)'],SI4:['SI 4 · Instalaciones PCI','var(--si4)'],SI5:['SI 5 · Bomberos','var(--si5)'],RI:['RIPCI · Colocación y diseño','var(--amber)']};
 const lecOk=id=>!!(store.lecOk||{})[id],lecRead=id=>!!(store.lec||{})[id],lecN=()=>LEC.filter(l=>lecOk(l.id)).length;
 function lecItems(l){const cal=shuffle(GEN.filter(f=>l.g.includes(f.name))),nq=Math.min(l.q.length,cal.length?6:8);
   const it=shuffle(Q.filter(q=>l.q.includes(q.id))).slice(0,nq).map(teoItem);
@@ -2516,12 +2527,12 @@ function homeAprender(){
   app.innerHTML=`<h2 style="margin-top:4px">Teoría</h2>
   <p class="lead">Lee la lección y supera su test con un 80 % para completarla.</p>
   <div class="lvh"><div class="bar" style="flex:1;margin:0"><i style="width:${100*n/LEC.length}%"></i></div><span class="lvc">${n}/${LEC.length}</span></div>
-  ${Object.entries(LSEC).map(([b,[t,c]])=>`<h3 class="lsec" style="--c:${c}">${t}</h3><div class="rows">${LEC.map((l,i)=>l.b!==b?'':`<button class="row" data-l="${i}" style="--k:${c}"><span class="ic lnum ${lecOk(l.id)?'ok':''}">${lecOk(l.id)?'✓':i+1}</span><span class="tx"><b>${l.t}</b><small>${lecOk(l.id)?'Completada':lecRead(l.id)?'Leída, falta el test':l.d}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')}
+  ${Object.entries(LSEC).map(([b,[t,c]])=>`<h3 class="lsec" id="ls-${b}" style="--c:${c}">${t}</h3><div class="rows">${b==='AA'?row('p-ax','book',c,'Glosario y test','Busca cualquier término y practica las definiciones'):''}${LEC.map((l,i)=>l.b!==b?'':`<button class="row" data-l="${i}" style="--k:${c}"><span class="ic lnum ${lecOk(l.id)?'ok':''}">${lecOk(l.id)?'✓':i+1}</span><span class="tx"><b>${l.t}</b><small>${lecOk(l.id)?'Completada':lecRead(l.id)?'Leída, falta el test':l.d}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')}
   <h2>Para profundizar</h2><div class="rows">
    ${row('p-um','sliders','var(--amber)','¿Qué cambia si…?','Mueve altura, superficie o potencia y mira qué se exige')}
    ${row('p-int','scale','var(--si2)','Interpretaciones','Puntos discutibles y criterio de proyecto')}</div>`;
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lecView(+b.dataset.l));
-  bind({'p-um':()=>{umPrev=null;umView()},'p-int':intView});
+  bind({'p-ax':anxView,'p-um':()=>{umPrev=null;umView()},'p-int':intView});
 }
 function lecView(i){
   const l=LEC[i],[sec,c]=LSEC[l.b];
@@ -2535,6 +2546,146 @@ function lecView(i){
   bind({'l-b':back,'l-t':()=>{store.lec=store.lec||{};store.lec[l.id]=1;save();start('lec',{items:lecItems(l),lec:i})},'l-p':()=>lecView(i-1),'l-n':()=>{store.lec=store.lec||{};store.lec[l.id]=1;save();lecView(i+1)}});
   app.querySelectorAll('.ltw').forEach(t=>{if(t.scrollWidth>t.clientWidth+1)t.insertAdjacentHTML('beforebegin','<p class="ltd">Desliza la tabla: hay más columnas a la derecha →</p>')});
   curTab='aprender';updChrome();window.scrollTo(0,0);
+}
+
+/* =========== ANEJO SI A · DEFINICIONES =========== */
+/* Redactado con palabras propias a partir del Anejo SI A del DB SI (4 de marzo de 2025). c = la idea, sin nombrar el término; r = lo que exige; o = confusión habitual. */
+const DG={rec:['Alturas, orígenes y recorridos','Desde dónde se mide y hasta dónde'],sal:['Salidas y espacio exterior','Dónde se da por terminada la evacuación'],esc:['Escaleras, pasillos y vestíbulos','Los espacios que protegen a quien evacúa'],sec:['Sectores y espacios singulares','Cómo se trocea el edificio'],uso:['Los usos','A qué uso pertenece cada local'],fue:['Fuego, humo y detección','Las palabras de los ensayos y de los sistemas']};
+const DEF=[
+{k:'altura',g:'rec',n:'Altura de evacuación',c:'La mayor diferencia de cota entre un punto del que sale gente y la salida de edificio que le corresponde.',r:['Las plantas más altas que solo tengan zonas de ocupación nula no cuentan.','Puede ser descendente (bajas a la calle) o ascendente (subes desde un sótano). Se calculan por separado.'],o:'No es la altura del edificio ni llega a la cubierta. Va de suelo a suelo: del más alto ocupado al de la salida.'},
+{k:'origen',g:'rec',n:'Origen de evacuación',c:'El punto ocupable desde el que se empieza a medir la distancia hasta una salida.',r:['Es todo punto ocupable del edificio, con dos excepciones.','<b>Interior de las viviendas:</b> se mide desde su puerta.','<b>Recintos de hasta 50 m² con densidad de hasta 1 persona cada 5 m²</b>, como un despacho o una habitación de hotel: también desde la puerta.','Los locales de riesgo especial y las zonas de ocupación nula de más de 50 m² sí son origen para medir recorridos, pero no cuentan para la altura de evacuación ni para el número de ocupantes.'],o:'Tienen que cumplirse las dos cosas, superficie y densidad. Una sala de reuniones de 30 m² es pequeña, pero está demasiado densa: se mide desde dentro.'},
+{k:'nula',g:'rec',n:'Zona de ocupación nula',c:'Lugar donde solo hay gente de forma ocasional o para mantenimiento.',r:['Por ejemplo: salas de máquinas, cuartos de instalaciones y de limpieza, algunos almacenes y archivos, y trasteros de viviendas.','No suma ocupantes ni cuenta para la altura de evacuación.','Si pasa de 50 m², tiene que cumplir los límites de recorrido.'],o:'Ocupación nula no significa «sin exigencias». Un cuarto de calderas sigue siendo local de riesgo especial.'},
+{k:'recorrido',g:'rec',n:'Recorrido de evacuación',c:'El camino que va desde donde está la persona hasta una salida de planta o de edificio.',r:['Se mide por el eje de pasillos, escaleras y rampas.','Al llegar a la salida de planta se deja de contar.','No valen las escaleras mecánicas ni los pasos con tornos que impidan salir.','Subiendo, como máximo <b>4 m</b> hasta una salida de planta y <b>6 m</b> hasta un espacio exterior seguro. En hospitalización, tratamiento intensivo, infantil y primaria: 1 m y 2 m. No se aplica a aparcamientos ni a zonas de ocupación nula.'],o:'No es la línea recta en el plano. Hay que rodear tabiques y obstáculos fijos.'},
+{k:'altern',g:'rec',n:'Recorridos de evacuación alternativos',c:'Dos caminos que parten de un mismo punto hacia salidas distintas y que un mismo incendio no debería cortar a la vez.',r:['Forman entre sí un ángulo <b>mayor de 45°</b>, o','están separados por elementos <b>EI 30</b> que impidan que el humo bloquee los dos.'],o:'Dos puertas juntas en la misma pared son dos salidas, pero desde el fondo de la sala no dan dos caminos alternativos. Tampoco lo son subir y bajar por la misma escalera no protegida, según el comentario del Ministerio.'},
+{k:'util',g:'rec',n:'Superficie útil',c:'La parte del suelo que las personas pueden ocupar de verdad.',r:['Es la que se usa para calcular la ocupación.','En Comercial, si el proyecto no define mostradores y estanterías, se toma al menos el <b>75 %</b> de la superficie construida de las zonas de público.'],o:'La ocupación va con superficie útil. El tamaño máximo de los sectores, con superficie construida.'},
+{k:'splanta',g:'sal',n:'Salida de planta',c:'El punto en el que se deja de contar el recorrido, porque ya se está en un sitio protegido o fuera del edificio.',r:['<b>1.</b> El arranque de una escalera compartimentada como un sector, o la puerta de una escalera protegida, de un pasillo protegido o del vestíbulo de una escalera especialmente protegida.','<b>2.</b> El paso a otro sector de la misma planta, a través de un <b>vestíbulo de independencia</b>, si el primer sector tiene otra salida que no lleve al mismo sitio, si el segundo tiene 0,5 m² de circulación por persona a menos de 30 m de recorrido y si las dos evacuaciones no confluyen después en otro sector que no sea de riesgo mínimo.','<b>3.</b> Una salida de edificio.'],o:'El arranque de una escalera abierta, sin compartimentar, no aparece en la lista: el recorrido sigue contando escalera abajo.'},
+{k:'sedif',g:'sal',n:'Salida de edificio',c:'La puerta o hueco que da a un lugar al aire libre donde ya se está a salvo.',r:['Si está prevista para <b>500 personas como máximo</b>, puede dar a un espacio exterior con dos recorridos alternativos hasta dos espacios exteriores seguros, uno de ellos de no más de 50 m.'],o:'Una puerta a un patio cerrado no es salida de edificio por el hecho de estar al aire libre.'},
+{k:'semer',g:'sal',n:'Salida de emergencia',c:'La que solo se usa si hay que evacuar y está señalizada para eso.',r:['Puede ser de planta, de edificio o de recinto.','Su uso está previsto solo para emergencias.'],o:'La puerta principal por la que entra todo el mundo es una salida, pero de uso habitual. La señal es distinta.'},
+{k:'ees',g:'sal',n:'Espacio exterior seguro',c:'El sitio, ya fuera, donde se da por terminada la evacuación.',r:['La gente se puede dispersar en condiciones de seguridad.','Delante de cada salida, al menos <b>0,5 · P m²</b> dentro de un radio de <b>0,1 · P m</b>, siendo P los ocupantes de esa salida. Hasta 50 personas no hace falta comprobarlo.','Si no está comunicado con la calle o con otros espacios abiertos, no cuenta lo que quede a menos de 15 m del edificio.','Disipa el calor, el humo y los gases, y permite que lleguen los bomberos.','Una cubierta puede valer si es de otro edificio con estructura totalmente independiente y un incendio no puede afectar a los dos.'],o:'La acera suele valer. Un patio interior, normalmente no: ni se dispersa la gente ni cumple los 15 m.'},
+{k:'refugio',g:'sal',n:'Zona de refugio',c:'Lugar dentro del edificio donde una persona con discapacidad puede esperar el rescate.',r:['Plaza de <b>1,20 × 0,80 m</b> para silla de ruedas y de <b>0,80 × 0,60 m</b> para otra movilidad reducida.','Junto a ella, un círculo libre de 1,50 m de diámetro.','Se sitúa en rellanos de escaleras protegidas o especialmente protegidas, en los vestíbulos de estas últimas o en un pasillo protegido, sin quitar anchura de paso.','Si el edificio no es de viviendas y tiene un puesto de control permanente, intercomunicador visual y auditivo con él.'],o:'No es una habitación aparte. Casi siempre es un trozo de rellano o de vestíbulo, y hay que dibujarlo.'},
+{k:'eprot',g:'esc',n:'Escalera protegida',c:'La que va encerrada en su propio recinto resistente al fuego y con el humo controlado, para que se pueda bajar un tiempo sin peligro. No le hace falta antesala en los accesos.',r:['Trazado continuo hasta la planta de salida y uso solo para circular.','Recinto <b>EI 120</b> y, como máximo, dos accesos por planta con puertas <b>EI2 60-C5</b>.','Registros de patinillos, EI 60.','En la planta de salida, <b>15 m</b> como máximo hasta una salida de edificio, salvo que se vaya por un sector de riesgo mínimo.','Control de humo: ventanas o huecos de 1 m² útil por planta, conductos independientes de entrada y salida (50 cm² por m³ de recinto) o presión diferencial.'],o:'Poner puertas EI2 60-C5 no basta. Sin control de humo no es una escalera protegida.'},
+{k:'eesp',g:'esc',n:'Escalera especialmente protegida',c:'La que añade una antesala con puertas en cada acceso, además del recinto cerrado y el control de humo.',r:['Cumple todo lo de la escalera protegida.','Un <b>vestíbulo de independencia distinto</b> en cada acceso de cada planta.','No hace falta el vestíbulo si es abierta al exterior, ni en la planta de salida cuando sirve para evacuación ascendente.'],o:'El vestíbulo es de esa entrada. No vale compartir uno para dos accesos.'},
+{k:'eabierta',g:'esc',n:'Escalera abierta al exterior',c:'La que tiene huecos permanentes a la calle o a un patio en cada planta, por donde se va el humo.',r:['Huecos de al menos <b>5 · A m²</b> por planta, siendo A la anchura del tramo en metros.','Si dan a un patio, debe caber en él un círculo de diámetro <b>h/3</b>, siendo h la altura del patio.','Puede considerarse especialmente protegida sin vestíbulos de independencia.'],o:'Una escalera con ventanas practicables no es esto: los huecos tienen que estar siempre abiertos.'},
+{k:'pasprot',g:'esc',n:'Pasillo protegido',c:'Un tramo horizontal con la misma seguridad que una escalera encerrada en su recinto.',r:['Uso solo para circular, y con trazado continuo hasta una escalera protegida o especialmente protegida, un sector de riesgo mínimo o una salida de edificio.','Si se ventila por huecos, al menos <b>0,2 · L m²</b>, siendo L la longitud en metros.','Si va por conductos o por presión, como en las escaleras protegidas.'],o:'Un pasillo con paredes EI 120 y sin control de humo no lo es.'},
+{k:'vest',g:'esc',n:'Vestíbulo de independencia',c:'Recinto pequeño, solo de paso, con puertas a cada lado para que al abrir una no pase el incendio al otro.',r:['Paredes <b>EI 120</b>.','Puertas con la cuarta parte de la resistencia del elemento que separa y, como mínimo, <b>EI2 30-C5</b>.','<b>0,50 m</b> libres entre lo que barren las puertas.','Solo comunica con los recintos que separa, con aseos de planta y con ascensores.','En itinerario accesible, un círculo libre de 1,20 m (1,50 m si tiene zona de refugio).','El de un local de riesgo especial no puede usarse como recorrido de evacuación de zonas habitables.'],o:'Un cortavientos o un distribuidor con puertas normales no sirve, aunque tenga la misma forma en el plano.'},
+{k:'ascem',g:'esc',n:'Ascensor de emergencia',c:'Elevador preparado para que lo usen los bomberos mientras hay un incendio.',r:['Cabina de 1,10 × 1,40 m y 630 kg como mínimo. En Hospitalario, 1,20 × 2,10 m.','Paso libre de 1,00 m y recorrido completo en menos de 60 s.','En cada planta se accede desde la escalera protegida o desde el vestíbulo de la especialmente protegida.','Pulsador de «Uso exclusivo bomberos» en la planta de acceso y energía propia durante 1 h.','Uno por cada mil ocupantes o fracción.'],o:'No es un ascensor accesible con otro cartel, y no sirve para que la gente evacúe por su cuenta.'},
+{k:'sector',g:'sec',n:'Sector de incendio',c:'Parte del edificio separada del resto con elementos resistentes, para que el incendio se quede dentro un tiempo determinado.',r:['Los elementos que lo separan resisten el tiempo que fija el DB SI.','Los <b>locales de riesgo especial no son sectores</b> de incendio.'],o:'No tiene por qué coincidir con una planta. Puede ocupar varias plantas o solo una parte de una.'},
+{k:'bajoras',g:'sec',n:'Sector bajo rasante',c:'Aquel en el que, desde alguna de sus zonas, hay que subir 1,5 m o más para salir.',r:['Lo decide la <b>altura de evacuación ascendente</b>: igual o mayor que 1,5 m.'],o:'No depende de que esté enterrado. Un semisótano con salida a un patio inglés a su nivel puede no serlo.'},
+{k:'rmin',g:'sec',n:'Sector de riesgo mínimo',c:'Zona casi sin nada que arda, solo para circular y con salida directa a la calle.',r:['Uso exclusivo de circulación y no puede ser bajo rasante.','Carga de fuego de hasta <b>40 MJ/m²</b> en el conjunto y <b>50 MJ/m²</b> en cada recinto.','Separado del resto con <b>EI 120</b> y vestíbulos de independencia.','Salida directa a espacio exterior seguro desde todos sus puntos.'],o:'Un portal con buzones y suelo de mármol no lo es sin más: necesita EI 120 y vestíbulos en todas las comunicaciones.'},
+{k:'estab',g:'sec',n:'Establecimiento',c:'Zona de un edificio con titular propio, que no depende del resto y cuya obra y apertura pasan por control administrativo.',r:['Titularidad diferenciada.','Régimen no subsidiario respecto del resto del edificio.','Proyecto de obras e inicio de actividad sujetos a control administrativo.','Un edificio entero también puede serlo.'],o:'La cafetería de personal de una oficina es una zona. La misma cafetería explotada por otra empresa, con su licencia, es otro caso.'},
+{k:'atrio',g:'sec',n:'Atrio',c:'Hueco diáfano que atraviesa varias plantas y se comunica con ellas por balcones, ventanas o pasillos abiertos.',r:['Su altura equivale a la de varias plantas.','Parte de su perímetro puede ser muro ciego o fachada.'],o:'No es un patio: está dentro del edificio. El humo sube por él a todas las plantas comunicadas.'},
+{k:'caja',g:'sec',n:'Caja escénica',c:'El volumen del escenario de un teatro, desde el foso hasta la cubierta, separado del público.',r:['Es un sector de incendio, separado de la sala con <b>EI 120</b>.','La boca puede cerrarse con un telón <b>EI 60</b> que baje en 30 s o menos.','Toda comunicación con la sala, por vestíbulo de independencia.','Recorridos de hasta <b>25 m</b> desde cualquier punto del escenario hasta una salida del sector.','Pasarelas y escaleras de 0,80 m como mínimo y extracción de humo en la parte superior.'],o:'La tarima de un salón de actos no lo es si no tiene ese volumen cerrado por encima y por debajo.'},
+{k:'parkab',g:'sec',n:'Aparcamiento abierto',c:'Garaje con tanta fachada permanentemente abierta que el humo sale solo.',r:['En cada planta, aberturas permanentes de al menos <b>1/20</b> de la superficie construida.','De ellas, al menos <b>1/40</b> repartido entre las dos paredes opuestas más próximas.','El borde superior de las aberturas, a <b>0,5 m</b> del techo como máximo.'],o:'Tener una rampa a la calle no lo convierte en abierto.'},
+{k:'uadm',g:'uso',n:'Uso Administrativo',u:1,c:'Actividades de gestión o de servicios.',r:['Oficinas, bancos, despachos profesionales y centros de la administración.','También la <b>asistencia sanitaria ambulatoria</b>: consultas, diagnóstico y tratamiento sin hospitalización.'],o:'Un centro de salud sin camas no es Hospitalario: sigue las condiciones de Administrativo.'},
+{k:'ucom',g:'uso',n:'Uso Comercial',u:1,c:'Venta de productos al público o servicios relacionados con ella.',r:['Tiendas, grandes almacenes, mercados, galerías y centros comerciales.','También servicios sin venta pero parecidos en riesgo, como <b>lavanderías y peluquerías</b>.'],o:'Un bar no es Comercial: se trata como Pública Concurrencia.'},
+{k:'udoc',g:'uso',n:'Uso Docente',u:1,c:'Enseñanza de cualquier nivel.',r:['Infantil, primaria, secundaria, universidad y formación profesional.','Si no tiene lo propio de este uso, sobre todo <b>aulas con mucha gente</b>, se asimila a otro.'],o:'Una academia de pocas mesas y tutorías se puede asimilar, por ejemplo, a Administrativo. Es un criterio que hay que justificar en la memoria.'},
+{k:'uhos',g:'uso',n:'Uso Hospitalario',u:1,c:'Asistencia sanitaria con hospitalización de 24 horas, con personas que en su mayoría no pueden cuidarse solas.',r:['Hospitales, clínicas, sanatorios y <b>residencias geriátricas</b>.','Las zonas de consultas y diagnóstico ambulatorio siguen las condiciones de Administrativo.'],o:'Lo que cuenta no es el rótulo de la puerta. Es que haya camas de 24 horas y ocupantes que no pueden evacuar solos.'},
+{k:'urp',g:'uso',n:'Uso Residencial Público',u:1,c:'Alojamiento temporal que lleva alguien distinto de quienes se alojan.',r:['Hoteles, hostales, pensiones, residencias y <b>apartamentos turísticos</b>.','Puede tener servicios comunes: limpieza, comedor, lavandería, salas de reuniones.'],o:'Un edificio de apartamentos turísticos se parece a uno de viviendas en el plano, pero no es Residencial Vivienda. Cambian las escaleras, las salidas y las instalaciones.'},
+{k:'uviv',g:'uso',n:'Uso Residencial Vivienda',u:1,c:'Alojamiento permanente.',r:['Vivienda unifamiliar, edificio de pisos o de apartamentos.'],o:'La diferencia con Residencial Público es si el alojamiento es permanente o temporal y quién lo gestiona.'},
+{k:'uap',g:'uso',n:'Uso Aparcamiento',u:1,c:'Estacionamiento de vehículos de más de 100 m² construidos.',r:['Independiente o al servicio de otro uso.','Incluye talleres de revisión ligera: lavado, puesta a punto, neumáticos.','<b>No incluye</b> el garaje de una vivienda unifamiliar, tenga la superficie que tenga, ni los aparcamientos exteriores del entorno del edificio, aunque estén cubiertos.','Si es <b>robotizado</b>, sin personas, no se le piden las condiciones de evacuación, pero sí medios de escape para el personal de mantenimiento.'],o:'Un garaje de 80 m² bajo un bloque de viviendas no llega a este uso, pero hay que mirar si es local de riesgo especial.'},
+{k:'ualm',g:'uso',n:'Uso Almacén',u:1,c:'Edificio o establecimiento dedicado sobre todo a guardar materiales o productos.',r:['También las zonas de almacenamiento con una carga de fuego total de <b>3 millones de MJ</b> o más, calculada según el reglamento de establecimientos industriales (RSCIEI).','Los cuartos de almacén de la tabla 2.1 de SI 1 son locales de riesgo especial, no este uso, salvo en los casos que indica la tabla.'],o:'El almacén de una tienda no pasa a ser uso Almacén por llamarse así en el plano.'},
+{k:'upc',g:'uso',n:'Uso Pública Concurrencia',u:1,sq:1,c:'Usos culturales, religiosos y de transporte de personas.',r:['<b>No está definido en este anejo.</b> El Tribunal Supremo anuló su definición en la sentencia de 4 de mayo de 2010.','La referencia habitual es la del Anejo A del <b>DB SUA</b>, que abarca los usos culturales (restauración, espectáculos, reunión, deporte, esparcimiento, auditorios, juego), religiosos y de transporte de personas.'],o:'No lo confundas con el «local de pública concurrencia» del REBT (ITC-BT-28), que es otra lista. Una tienda grande es Comercial en el CTE y puede ser de pública concurrencia en el REBT.'},
+{k:'resist',g:'fue',n:'Resistencia al fuego',c:'Cuánto tiempo sigue cumpliendo su función un elemento constructivo durante el ensayo normalizado.',r:['La función puede ser portante (<b>R</b>), de integridad (<b>E</b>) o de aislamiento térmico (<b>I</b>).'],o:'Es de elementos: un forjado, un tabique, una puerta. El número son minutos de ensayo, no de incendio real.'},
+{k:'reacc',g:'fue',n:'Reacción al fuego',c:'Cuánto contribuye un material a alimentar el incendio con su propia combustión.',r:['Se mide en condiciones de ensayo y da clases como B-s1,d0.'],o:'Es de materiales. Un tabique puede ser EI 90 y tener un revestimiento con mala clase.'},
+{k:'carga',g:'fue',n:'Carga de fuego',c:'Suma de la energía que se libera al quemarse todo lo combustible de un espacio.',r:['Incluye el contenido y los elementos constructivos.','Repartida por superficie es la <b>densidad de carga de fuego</b>, en MJ/m².'],o:'Los 40 MJ/m² del sector de riesgo mínimo son densidad: energía por metro cuadrado, no total.'},
+{k:'detec',g:'fue',n:'Sistema de detección de incendios',c:'Descubre el incendio cuanto antes y avisa de dónde está para que se actúe.',r:['Emite señales de alarma y de localización.'],o:'Unos pulsadores no detectan nada: necesitan que alguien los pulse.'},
+{k:'alarma',g:'fue',n:'Sistema de alarma de incendios',c:'Avisa a los ocupantes de que hay un incendio con señales que se oyen, se ven o ambas.',r:['Las señales son acústicas, visuales o ambas.'],o:'Detectar y avisar son dos funciones distintas, aunque suelan compartir la central.'},
+{k:'pdif',g:'fue',n:'Sistema de presión diferencial',c:'Ventiladores, conductos y aberturas que hacen que la presión en la zona del incendio sea menor que en el espacio protegido.',r:['El aire va del espacio protegido hacia el incendio y el humo no entra.','Es una de las formas de proteger del humo una escalera o un pasillo.'],o:'No extrae el humo de la escalera: evita que llegue a entrar.'},
+{k:'vnat',g:'fue',n:'Ventilación natural (extracción de humos)',c:'El humo sale solo, empujado hacia arriba porque está más caliente y pesa menos que el aire.',r:['Se basa en la diferencia de densidad del aire.'],o:'Necesita entrada de aire limpio por abajo. Con solo huecos arriba no funciona bien.'},
+{k:'vfor',g:'fue',n:'Ventilación forzada (extracción de humos)',c:'El humo se saca con ventiladores.',r:['Usa medios mecánicos.'],o:'Los conductos y ventiladores llevan sus propias exigencias de resistencia, según SI 3-8.'}
+];
+/* Términos que solo hacen falta para calcular la estructura (SI 6): se citan y no se preguntan. */
+const DEF6='Curva normalizada tiempo-temperatura, curvas tiempo-temperatura, densidad de carga de fuego de cálculo, fuego de cálculo, fuego localizado, fuego totalmente desarrollado, modelo informático de dinámica de fluidos y tiempo equivalente de exposición al fuego.';
+const QA=[
+['rec','altura','Edificio de baja y 5 plantas, 3 m entre suelos. La planta 5.ª es solo un casetón con maquinaria. ¿Altura de evacuación?',['15 m','12 m','18 m','9 m'],1,'La 5.ª solo tiene zonas de ocupación nula, así que no cuenta. La última planta ocupada es la 4.ª: 4 × 3 = 12 m.'],
+['rec','altura','La altura de evacuación se mide entre…',['El suelo del origen de evacuación más alto y la salida de edificio','La acera y la cara superior de la cubierta','El suelo del sótano más bajo y el suelo de la última planta','La acera y el techo de la última planta ocupada'],0,'Es una diferencia de cota entre un origen de evacuación y la salida de edificio que le corresponde. Techos y cubierta no intervienen.'],
+['rec','origen','Despacho de 20 m² con densidad de 1 persona cada 10 m². ¿Desde dónde mides el recorrido?',['Desde su rincón más alejado','Desde su puerta','Desde el centro del despacho','Desde la puerta de la oficina, en la escalera'],1,'No llega a 50 m² y no pasa de 1 persona cada 5 m²: su interior no es origen de evacuación. Se mide desde la puerta.'],
+['rec','origen','Sala de reuniones de 30 m² con densidad de 1 persona cada 2 m². ¿Su interior es origen de evacuación?',['No, porque tiene menos de 50 m²','Sí, porque pasa de 1 persona cada 5 m²','No, porque se usa solo a ratos','Solo si tiene una única puerta'],1,'Para librarse tiene que cumplir las dos condiciones: hasta 50 m² y hasta 1 persona cada 5 m². La segunda no se cumple.'],
+['rec','nula','Sala de máquinas de ocupación nula de 80 m². ¿Qué hay que comprobar?',['Nada, porque su ocupación es nula','Su ocupación, con 1 persona cada 40 m²','Los límites de recorrido hasta las salidas','Que sume para la altura de evacuación'],2,'Al pasar de 50 m², sus puntos ocupables tienen que cumplir los límites de recorrido. No cuentan para la altura ni para los ocupantes.'],
+['rec','recorrido','¿Cuándo dejas de contar metros de recorrido en una planta alta?',['Al salir a la calle','Al llegar a una salida de planta','Al ver la señal de salida','Al salir del local a un pasillo común'],1,'Alcanzada la salida de planta, lo que se recorre después no computa en la longitud.'],
+['rec','recorrido','¿Cuál de estos elementos no puede formar parte de un recorrido de evacuación?',['Una rampa','Una escalera mecánica','Una escalera no protegida','Un pasillo sin proteger'],1,'Las escaleras mecánicas no se consideran, y tampoco los pasos con tornos que impidan salir. Lo demás puede ser recorrido, con sus condiciones.'],
+['rec','recorrido','Tienda en sótano. En general, ¿cuánta altura se puede subir como máximo hasta una salida de planta?',['2 m','4 m','6 m','10 m'],1,'En general, 4 m hasta una salida de planta y 6 m hasta un espacio exterior seguro.'],
+['rec','altern','Desde el fondo de un local, los caminos a las dos salidas forman 30° y no hay nada entre ellos. ¿Son alternativos?',['Sí, porque llevan a dos salidas distintas','No: tendrían que formar más de 45° o estar separados con EI 30','Sí, si el local no llega a 100 personas','No, porque haría falta un ángulo de 90°'],1,'Un mismo foco podría cortar los dos. Hacen falta más de 45° o una separación EI 30 que impida que el humo los bloquee a la vez.'],
+['rec','util','Tienda con 400 m² construidos de zona de público y sin estanterías definidas en proyecto. ¿Superficie útil mínima para calcular la ocupación?',['200 m²','300 m²','340 m²','400 m²'],1,'Sin mobiliario definido, al menos el 75 % de la superficie construida de las zonas de público: 0,75 × 400 = 300 m².'],
+['sal','splanta','¿Cuál de estos puntos es una salida de planta?',['El arranque de una escalera abierta al vestíbulo','La puerta de una escalera protegida','La puerta de la oficina al pasillo común','La puerta de un ascensor accesible'],1,'Lo es el acceso a una escalera protegida. La escalera abierta, sin compartimentar, no figura entre los casos de la definición.'],
+['sal','splanta','Quieres usar el paso a otro sector como salida de planta. ¿Cómo tiene que ser ese paso?',['Una puerta EI2 60-C5','A través de un vestíbulo de independencia','Un hueco protegido con cortina de agua','Cualquier puerta que abra hacia el otro sector'],1,'La definición pide pasar por un vestíbulo de independencia, además de las condiciones de superficie y de no confluencia.'],
+['sal','splanta','Un sector evacúa 120 personas hacia el sector vecino, que es su salida de planta. ¿Superficie de circulación mínima en el vecino?',['30 m²','60 m²','120 m²','240 m²'],1,'0,5 m² por persona: 120 × 0,5 = 60 m². Solo cuentan los puntos a menos de 30 m de recorrido desde el acceso. En hospitales la superficie es mayor.'],
+['sal','splanta','¿Puede un sector tener como única salida de planta el paso al sector vecino?',['Sí, si hay vestíbulo de independencia','Sí, si no llega a 100 personas','No: necesita otra que no lleve a ese mismo sector','No: el paso a otro sector nunca es salida de planta'],2,'El sector inicial tiene que tener otra salida de planta que no conduzca al mismo sector alternativo.'],
+['sal','sedif','Una puerta de salida, prevista para 300 personas, da a una calle interior con dos recorridos alternativos a la vía pública: uno de 40 m y otro de 70 m. ¿Es salida de edificio?',['No, porque no da directamente a la vía pública','Sí: hasta 500 personas se admite si uno no pasa de 50 m','No, porque los dos tendrían que ser de 50 m o menos','Sí, sin límite de personas ni de distancia'],1,'Para un máximo de 500 personas se admite, con dos recorridos alternativos hasta dos espacios exteriores seguros y uno de ellos de no más de 50 m.'],
+['sal','semer','Una puerta que solo se abre si hay que evacuar y está señalizada así es…',['Una salida de emergencia','Una salida de uso habitual','Una salida de planta en todos los casos','Un recorrido alternativo'],0,'Es una salida, de planta, de edificio o de recinto, prevista solo para emergencias y señalizada como tal.'],
+['sal','ees','Por una salida evacúan 200 personas. ¿Qué superficie necesitas delante y en qué radio?',['50 m² en 10 m','100 m² en 20 m','200 m² en 20 m','100 m² en 50 m'],1,'0,5 · P = 100 m² dentro de un radio de 0,1 · P = 20 m.'],
+['sal','ees','¿Hasta cuántas personas por salida no hace falta comprobar la superficie del espacio exterior seguro?',['25','50','100','500'],1,'Si P no pasa de 50 personas, no es necesario comprobar esa condición.'],
+['sal','ees','Un patio privado no comunica con la calle ni con otros espacios abiertos. ¿Qué parte puedes contar como espacio exterior seguro?',['Todo el patio','Solo lo que quede a 15 m o más del edificio','Solo la mitad de su superficie','Lo que quede a 5 m o más del edificio'],1,'Sin comunicación con la red viaria u otros espacios abiertos, no se computa ninguna zona a menos de 15 m del edificio, salvo sectores estructuralmente independientes.'],
+['sal','refugio','Colocas una plaza de refugio en el rellano de una escalera protegida. ¿Qué no puede pasar?',['Que esté dentro del recinto de la escalera','Que quite parte de la anchura libre de paso','Que esté junto a la puerta del ascensor','Que tenga un intercomunicador'],1,'La plaza va fuera de la anchura libre de paso. El rellano de una escalera protegida es justo uno de los sitios previstos.'],
+['esc','eprot','Escalera con recinto EI 120, puertas EI2 60-C5 y sin ventanas, conductos ni presión. ¿Es protegida?',['Sí, porque el recinto y las puertas cumplen','No, le falta la protección frente al humo','Sí, si no tiene más de dos accesos por planta','No, porque el recinto tendría que ser EI 180'],1,'La protección frente al humo es parte de la definición: ventilación natural, conductos o presión diferencial.'],
+['esc','eprot','¿Cuántos accesos por planta admite, como máximo, una escalera protegida?',['1','2','3','No hay límite si son EI2 60-C5'],1,'Dos como máximo en cada planta, con puertas EI2 60-C5 y desde espacios de circulación.'],
+['esc','eesp','¿Qué diferencia a una escalera especialmente protegida de una protegida?',['Un recinto EI 180 en vez de EI 120','Un vestíbulo de independencia en cada acceso','Una anchura mínima de 1,50 m','Un ascensor de emergencia al lado'],1,'Es una escalera protegida con un vestíbulo de independencia distinto en cada uno de sus accesos.'],
+['esc','eabierta','Escalera abierta al exterior con tramo de 1,20 m. ¿Superficie mínima de huecos por planta?',['1 m²','5 m²','6 m²','12 m²'],2,'5 · A = 5 × 1,20 = 6 m² por planta, permanentemente abiertos.'],
+['esc','eabierta','La escalera abre a un patio de 18 m de altura. ¿Qué círculo debe caber en el patio?',['3 m de diámetro','6 m de diámetro','9 m de diámetro','18 m de diámetro'],1,'Diámetro h/3, siendo h la altura del patio: 18 / 3 = 6 m.'],
+['esc','pasprot','Pasillo protegido de 20 m de largo, ventilado por huecos. ¿Superficie mínima de ventilación?',['1 m²','2 m²','4 m²','20 m²'],2,'0,2 · L = 0,2 × 20 = 4 m².'],
+['esc','vest','El garaje se separa del resto con EI 120 y hay un vestíbulo de independencia. ¿Qué puertas lleva el vestíbulo?',['EI2 30-C5','EI2 45-C5','EI2 60-C5','EI2 120-C5'],0,'La cuarta parte de la resistencia del elemento que separa, 120 / 4 = 30, que coincide con el mínimo: EI2 30-C5.'],
+['esc','vest','¿Qué puede abrir a un vestíbulo de independencia, además de los recintos que separa?',['Un cuarto de contadores','Un trastero de la comunidad','Un aseo de planta o un ascensor','Un armario de limpieza'],2,'Solo puede comunicar con los recintos a independizar, con aseos de planta y con ascensores.'],
+['esc','vest','¿Qué distancia tiene que quedar entre lo que barren las dos puertas de un vestíbulo de independencia?',['0,30 m','0,50 m','0,80 m','1,20 m'],1,'0,50 m entre los contornos de las superficies barridas. Los 0,30 m son la distancia del mecanismo de la puerta al rincón más próximo.'],
+['esc','ascem','¿Desde dónde se accede en cada planta a un ascensor de emergencia?',['Desde cualquier pasillo de la planta','Desde la escalera protegida o el vestíbulo de la especialmente protegida','Desde un local de instalaciones cerrado con llave','Desde la calle, solo en planta baja'],1,'Los bomberos tienen que llegar a cada planta sin salir de un espacio protegido.'],
+['sec','sector','Un cuarto de calderas de riesgo especial medio, cerrado con EI 120, ¿es un sector de incendio?',['Sí, porque está compartimentado','No: los locales de riesgo especial no son sectores','Sí, si pasa de 50 m²','Solo si tiene vestíbulo de independencia'],1,'Está compartimentado, pero la definición dice que los locales de riesgo especial no se consideran sectores de incendio.'],
+['sec','bajoras','Local en semisótano desde el que hay que subir 1,20 m para salir a la calle. ¿Es sector bajo rasante?',['Sí, porque está por debajo de la acera','No, porque no llega a 1,5 m de subida','Sí, si no tiene ventanas a la calle','No, porque haría falta subir más de 2,80 m'],1,'El límite es una altura de evacuación ascendente igual o mayor que 1,5 m.'],
+['sec','rmin','Vestíbulo de solo circulación con 35 MJ/m² de media, pero con un cuarto que llega a 60 MJ/m². ¿Puede ser sector de riesgo mínimo?',['Sí, porque la media no pasa de 40','No, porque ningún recinto puede pasar de 50','Sí, si el cuarto no llega a 10 m²','No, porque la media no puede pasar de 30'],1,'Hay dos límites a la vez: 40 MJ/m² en el conjunto y 50 MJ/m² en cada recinto.'],
+['sec','rmin','¿Cómo se comunica un sector de riesgo mínimo con las zonas que no lo son?',['Con puertas EI2 60-C5','Por vestíbulos de independencia','Con cortinas cortafuegos','Con cualquier puerta de cierre automático'],1,'Separación EI 120 y comunicación a través de vestíbulos de independencia.'],
+['sec','estab','En un bloque de viviendas, una gestoría alquila el bajo y tiene su licencia de actividad. ¿Qué es para el DB SI?',['Una zona del edificio de viviendas','Un establecimiento','Un local de riesgo especial bajo','Un sector de riesgo mínimo'],1,'Tiene titular propio, no depende del resto del edificio y su actividad pasa por control administrativo.'],
+['sec','atrio','¿Por qué preocupa un atrio en caso de incendio?',['Porque aumenta la altura de evacuación','Porque el humo llega por él a varias plantas','Porque siempre es un local de riesgo especial','Porque no se puede contar como superficie construida'],1,'Es un espacio diáfano comunicado con varias plantas. El humo sube y se reparte por ellas.'],
+['sec','caja','¿Qué resistencia separa la caja escénica de la sala, sin contar la boca de escena?',['EI 60','EI 90','EI 120','EI 180'],2,'EI 120. La boca puede cerrarse con un telón EI 60 que baje en 30 segundos o menos.'],
+['sec','parkab','Planta de garaje de 1.000 m² construidos. ¿Superficie mínima de aberturas permanentes para que sea aparcamiento abierto?',['25 m²','50 m²','100 m²','200 m²'],1,'1/20 de la superficie construida: 1.000 / 20 = 50 m². De ellos, 25 m² (1/40) repartidos entre las dos paredes opuestas más próximas.'],
+['uso','urp','Edificio entero de apartamentos turísticos gestionado por una empresa. ¿Qué uso es?',['Residencial Vivienda','Residencial Público','Administrativo','Comercial'],1,'Alojamiento temporal, gestionado por alguien distinto de los ocupantes. Los apartamentos turísticos aparecen entre los ejemplos.'],
+['uso','uadm','Centro médico con consultas y rayos X, sin camas. ¿Qué condiciones sigue?',['Hospitalario','Administrativo','Pública Concurrencia','Docente'],1,'Los centros exclusivamente ambulatorios siguen las condiciones de Administrativo. Hospitalario exige hospitalización de 24 horas.'],
+['uso','uhos','Residencia geriátrica con ocupantes que en su mayoría no se valen solos. ¿Qué uso es?',['Residencial Público','Residencial Vivienda','Hospitalario','Administrativo'],2,'Las residencias geriátricas están entre los ejemplos de Hospitalario: 24 horas y personas que no pueden cuidarse por sí mismas.'],
+['uso','ucom','¿Qué uso se le da a una peluquería?',['Comercial','Pública Concurrencia','Administrativo','El del edificio en el que esté'],0,'Se incluyen en Comercial los servicios sin venta de productos, pero con características parecidas, como peluquerías y lavanderías.'],
+['uso','uap','Garaje de 130 m² de una vivienda unifamiliar. ¿Es uso Aparcamiento?',['Sí, porque pasa de 100 m²','No: el garaje de una unifamiliar queda fuera, sea como sea de grande','Solo si tiene más de cuatro plazas','Solo si está en sótano'],1,'Los garajes de una vivienda unifamiliar se excluyen, cualquiera que sea su superficie.'],
+['uso','uap','¿Desde qué superficie construida un estacionamiento pasa a ser uso Aparcamiento?',['Más de 50 m²','Más de 100 m²','Más de 500 m²','Más de 1.500 m²'],1,'Más de 100 m² construidos. Por debajo, hay que mirar si es local de riesgo especial.'],
+['uso','ualm','El cuarto de almacén de una tienda aparece en la tabla 2.1 de SI 1. En general, ¿qué es?',['Un establecimiento de uso Almacén','Un local de riesgo especial de la tienda','Una zona sin exigencias propias','Un sector de riesgo mínimo'],1,'Los locales de la tabla 2.1 no se consideran uso Almacén, salvo los casos que indica la propia tabla.'],
+['uso','upc','Buscas la definición de Pública Concurrencia en el Anejo SI A y no está. ¿Por qué?',['Porque el Tribunal Supremo la anuló en 2010','Porque el DB SI no usa ese término','Porque se llama uso Recreativo','Porque la define el REBT para el CTE'],0,'La sentencia de 4 de mayo de 2010 anuló la definición del anejo. La referencia habitual es la del Anejo A del DB SUA.'],
+['fue','resist','«La puerta es EI2 60-C5.» ¿De qué está hablando?',['De la reacción al fuego de la madera','De la resistencia al fuego de la puerta','De la carga de fuego del local','De la clase de humo que produce'],1,'Integridad y aislamiento durante 60 minutos: es resistencia al fuego de un elemento.'],
+['fue','reacc','Falso techo de una vía de evacuación con clase B-s1,d0. ¿Qué indica?',['Los minutos que aguanta sin caerse','Cuánto contribuye el material al incendio','La temperatura máxima que soporta','La carga de fuego por metro cuadrado'],1,'Es reacción al fuego: contribución del material, humo (s) y gotas o partículas (d).'],
+['fue','carga','Sala de 200 m² con 80.000 MJ de contenido combustible. ¿Densidad de carga de fuego?',['80 MJ/m²','200 MJ/m²','400 MJ/m²','16.000 MJ/m²'],2,'Energía entre superficie: 80.000 / 200 = 400 MJ/m².'],
+['fue','detec','¿Qué hace un sistema de detección que no hacen unos pulsadores?',['Avisar con sirenas','Descubrir el incendio sin que nadie intervenga','Llamar a la central de alarma','Funcionar con baterías'],1,'La detección descubre el incendio por sí sola. El pulsador necesita una persona.'],
+['fue','pdif','Escalera protegida por presión diferencial. ¿Dónde es mayor la presión durante el incendio?',['En la zona del incendio','En la escalera','Es igual en los dos sitios','En la cubierta'],1,'La presión es menor en la zona del incendio que en el espacio protegido, así que el aire empuja al humo hacia fuera de la escalera.'],
+['fue','vnat','¿Qué mueve el humo en una extracción natural?',['La diferencia de densidad entre aire caliente y frío','Un ventilador en cubierta','La presión de los rociadores','Los conductos de climatización'],0,'La fuerza ascensional del aire caliente. Si hay ventiladores, es forzada.']
+];
+const dn=k=>DEF.find(d=>d.k===k);
+QA.forEach(([g,k,q,o,a,e],i)=>Q.push({id:'a'+String(i+1).padStart(2,'0'),b:'AA',t:'Definiciones',g,k,q,o,a,e,r:'Anejo SI A'+(k==='upc'?'':', '+dn(k).n)}));
+BLOCKS.AA={name:'Definiciones',c:'var(--aa)'};TOPICS.push('Definiciones');TBL.AA=['Definiciones'];sel.add('AA');
+const dBody=d=>`${ll(d.r)}${lo(d.o)}`;
+const DLEC=Object.entries(DG).map(([g,[t,s]])=>({id:'an_'+g,b:'AA',t,d:s,g:[],q:Q.filter(q=>q.b==='AA'&&q.g===g).map(q=>q.id),
+ h:()=>DEF.filter(d=>d.g===g).map(d=>`${lh(d.n)}<p class="dc">${d.c}</p>${dBody(d)}`).join('')+(g==='fue'?lh('Los que no se preguntan')+lp('El anejo define otros términos que solo hacen falta para calcular la estructura en caso de incendio (SI 6): '+DEF6.charAt(0).toLowerCase()+DEF6.slice(1)):'')+lr(g==='uso'?'Anejo SI A y, para Pública Concurrencia, Anejo A del DB SUA':'Anejo SI A')}));
+LEC.splice(1,0,...DLEC);
+/* «¿Qué término es?»: descripción y cuatro nombres; las otras opciones salen primero del mismo grupo. */
+function defItems(n){return shuffle(DEF.filter(d=>!d.sq)).slice(0,n).map(d=>{const near=shuffle(DEF.filter(x=>x!==d&&x.g===d.g&&!x.sq)),far=shuffle(DEF.filter(x=>x.g!==d.g&&!x.u&&!d.u));
+  const w=[...near.slice(0,3),...far].slice(0,3),o=shuffle([d,...w]).map(x=>x.n);
+  return {type:'opt',theory:true,b:'AA',t:'Definiciones',q:'¿Qué término es? «'+d.c+'»',o,a:o.indexOf(d.n),e:d.n+'. '+d.o.replace(/<[^>]+>/g,''),r:'Anejo SI A, '+d.n}})}
+const dNorm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/<[^>]+>/g,'');
+function anxView(){
+  const st=(store.top||{})['Definiciones'],done=DLEC.filter(l=>lecOk(l.id)).length;
+  app.innerHTML=`<div class="nav" style="margin:0 0 6px"><button class="lnk" id="ax-b" style="padding:10px 0">‹ Volver</button></div>
+  <h2 style="margin-top:0">Definiciones · Anejo SI A</h2>
+  <p class="lead">Lo que significa cada palabra en el DB SI. Si aquí hay un error, se arrastra a todo el proyecto.</p>
+  <h2>Practica</h2><div class="rows">
+   ${row('ax-t','exam','var(--aa)','Test de definiciones',st&&st.n?`10 situaciones · llevas un ${Math.round(100*st.ok/st.n)} % de aciertos`:'10 situaciones para ver si lo has entendido')}
+   ${row('ax-q','help','var(--si5)','¿Qué término es?','Lees la idea y dices cuál es')}
+   ${row('ax-l','read','var(--green)','Lecciones del anejo',`${done} de ${DLEC.length} completadas`)}
+  </div>
+  <h2>Consulta</h2>
+  <label class="fl" style="display:block">Buscar un término<input id="ax-s" type="search" class="axs" autocomplete="off" placeholder="Por ejemplo: vestíbulo"></label>
+  <div id="ax-g">${Object.entries(DG).map(([g,[t]])=>`<section data-g><h3 class="lsec" style="--c:var(--aa)">${t}</h3>${DEF.filter(d=>d.g===g).map(d=>`<details class="dt" data-s="${esc(dNorm(d.n+' '+d.c+' '+d.r.join(' ')))}" data-n="${esc(dNorm(d.n))}"><summary>${d.n}</summary><div class="lec"><p class="dc">${d.c}</p>${dBody(d)}</div></details>`).join('')}</section>`).join('')}</div>
+  <p class="lead" id="ax-0" hidden>No hay ningún término con esa palabra.</p>
+  <p class="about">Explicado con palabras nuestras a partir del Anejo SI A del DB SI (4 de marzo de 2025). «Ojo» es aclaración, no norma. Para un caso límite, lee la definición completa. Faltan aquí los términos que solo se usan para calcular la estructura (SI 6).</p>
+  <p>${doubtBtn('Definiciones','Anejo SI A')}</p>`;
+  const go=its=>start('def',{items:its});
+  bind({'ax-b':()=>home(),'ax-t':()=>go(wpick(Q.filter(q=>q.b==='AA'),10,q=>itemWeight(q.id,q.t)).map(teoItem)),'ax-q':()=>go(defItems(10)),
+   'ax-l':()=>{curTab='aprender';home();const e=document.getElementById('ls-AA');if(e)e.scrollIntoView()}});
+  const inp=document.getElementById('ax-s');inp.oninput=()=>{const w=dNorm(inp.value.trim());let n=0;const D=[...app.querySelectorAll('.dt')],byName=w&&D.some(d=>d.dataset.n.includes(w));
+   D.forEach(d=>{const on=!w||(byName?d.dataset.n:d.dataset.s).includes(w);d.hidden=!on;if(on)n++;if(!w)d.open=false});
+   app.querySelectorAll('[data-g]').forEach(s=>s.hidden=!s.querySelector('.dt:not([hidden])'));document.getElementById('ax-0').hidden=!!n;
+   const v=D.filter(d=>!d.hidden);if(w&&v.length===1)v[0].open=true};
+  updChrome();window.scrollTo(0,0);
 }
 
 let instEv=null;
@@ -2582,6 +2733,7 @@ function homePracticar(){
   <div class="rows">
    ${due?row('p-rep','repeat','var(--red)','Repaso de hoy',due+' pregunta'+(due>1?'s':'')+' que fallaste o dudaste'):''}
    ${row('p-fast','exam','var(--green)','Examen rápido','10 preguntas de todo, sin configurar nada')}
+   ${row('p-ax','read','var(--aa)','Definiciones','Anejo SI A: glosario y preguntas para entender cada término')}
    ${row('p-mix','sliders','var(--si1)','Examen a medida','Elige tipo, bloques y número de preguntas')}
    ${row('p-sim','clock','var(--amber)','Simulacro','15 preguntas en 20 minutos, corrección al final')}
   </div>
@@ -2596,7 +2748,7 @@ function homePracticar(){
    ${row('p-rev','eye','var(--red)','Revisor de planos','10 proyectos por niveles y aleatorios')}
    ${row('p-pr','flag','var(--amber)','Revisor PCI','Extintores, BIE y columna seca, con medidas')}
   </div>`;
-  bind({'p-fast':()=>start('mix',{n:10,mode:'study'}),'p-mix':()=>setupView(CFG.type==='chain'?'mix':CFG.type),'p-chain':()=>setupView('chain'),'p-rep':()=>start('fails'),'p-sim':simStart,
+  bind({'p-ax':anxView,'p-fast':()=>start('mix',{n:10,mode:'study'}),'p-mix':()=>setupView(CFG.type==='chain'?'mix':CFG.type),'p-chain':()=>setupView('chain'),'p-rep':()=>start('fails'),'p-sim':simStart,
    'p-rev':revList,'p-sec':secList,'p-pd':startRipciDesign,'p-pr':pciList});
 }
 const rankOf=n=>RANKS.reduce((k,x)=>n>=x[0]?x[1]:k,RANKS[0][1]);
